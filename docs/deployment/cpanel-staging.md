@@ -60,9 +60,29 @@ The homepage plays one video (`public/videos/hero/client-hero-original.mp4`), en
 
 Once three GitHub Actions secrets are configured (`CPANEL_HOST=195.250.23.54`, `CPANEL_USER=leaplivi`, `CPANEL_SSH_KEY`), every push to `feat/multi-page-platform` touching `web/**` (or a manual run of **Deploy to Staging (cPanel)**):
 1. Runs lint, typecheck, unit tests, and `package-cpanel.sh` (`manylinux_2_28`, Node 22, 24-table smoke test).
-2. Uploads the zip over SSH, saves an automatic pre-deploy backup of `~/leapliving-data/leapliving.db` to `~/leapliving-data/backups/leapliving-<stamp>.db` (keeping the last 10), swaps only `~/leapliving-app/app` (keeping CloudLinux's virtualenv symlink and `~/leapliving-data/` untouched), keeps the previous release at `~/leapliving-app/app-prev`, and re-links `client-hero-original.mp4`.
+2. Uploads the zip over SSH, saves an automatic pre-deploy backup of `~/leapliving-data/leapliving.db` to `~/leapliving-data/backups/leapliving-<stamp>.db` (keeping the last 10; see **Backups and restore drill** below), swaps only `~/leapliving-app/app` (keeping CloudLinux's virtualenv symlink and `~/leapliving-data/` untouched), keeps the previous release at `~/leapliving-app/app-prev`, and re-links `client-hero-original.mp4`.
 3. Triggers Passenger restart via `touch ~/leapliving-app/tmp/restart.txt`.
 4. Verifies `https://staging.leapliving.ae/api/health` (`"db":"up"`), and automatically rolls back to `app-prev` if health fails.
+
+### Backups and restore drill
+
+The pre-deploy backup uses SQLite's **online backup API** through the new bundle's own `better-sqlite3` (Node 22 from `PATH`, `~/nodevenv/…/22/bin/node` or `/opt/alt/alt-nodejs22`), so a live database in WAL mode is copied consistently. If no Node is found, it falls back to `sqlite3 .backup`, then Python's `sqlite3.backup`. As a last resort it copies the `.db` **together with its `-wal`** and prints a warning in the Actions log. The step fails the deploy rather than continue with an empty backup. `~/leapliving-data/backups/` is `chmod 700` and every backup is `chmod 600`, because backups hold customer accounts, password hashes and inquiries.
+
+These backups live **on the same server**, so they guard against a bad deploy, not against losing the host. Before production:
+
+1. **Off-server copy (owner's choice of destination, needs approval per AGENTS.md):** at least weekly, download the newest `backups/leapliving-*.db` **and** `~/leapliving-data/storage/` (uploaded media) to storage the client controls, encrypted at rest. A cPanel/JetBackup account backup counts only if it includes `~/leapliving-data/`.
+2. **Restore drill (do it once on staging, then after any backup change):**
+   ```bash
+   cd ~/leapliving-data
+   cp -p leapliving.db leapliving.db.before-drill            # safety copy of the live file
+   B=$(ls -1t backups/leapliving-*.db | head -n 1)           # newest backup
+   node -e "const D=require(process.argv[1]); const db=new D(process.argv[2],{readonly:true}); console.log(db.pragma('integrity_check',{simple:true}), db.prepare('select count(*) n from Property').get().n)" \
+     ~/leapliving-app/app/node_modules/better-sqlite3 "$B"    # expect: ok <listing count>
+   # Restore: stop the app (cPanel → Setup Node.js App → Stop), then:
+   rm -f leapliving.db-wal leapliving.db-shm && cp -p "$B" leapliving.db && chmod 600 leapliving.db
+   # Start the app, check /api/health ("db":"up"), sign in to /admin and spot-check listings and inquiries.
+   ```
+   Record the date, the backup file used and the result in `STATUS.md`. Delete `leapliving.db.before-drill` once the drill passes.
 
 ## 2. One-time cPanel setup
 

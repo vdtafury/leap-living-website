@@ -33,7 +33,14 @@ export function ensureSchema(): Promise<void> {
     for (const { table, column, definition } of ADDITIVE_COLUMNS) {
       const cols = await prisma.$queryRawUnsafe<{ name: string }[]>(`PRAGMA table_info("${table}")`)
       if (!cols.some((c) => c.name === column)) {
-        await prisma.$executeRawUnsafe(`ALTER TABLE "${table}" ADD COLUMN "${column}" ${definition}`)
+        try {
+          await prisma.$executeRawUnsafe(
+            `ALTER TABLE "${table}" ADD COLUMN "${column}" ${definition}`,
+          )
+        } catch (error) {
+          // Two Passenger workers starting together: the other one added it first. That is fine.
+          if (!/duplicate column name/i.test(String(error))) throw error
+        }
       }
     }
   })().catch((error) => {

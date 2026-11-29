@@ -14,6 +14,20 @@ function JsonLdScript({ data }: { data: unknown }) {
   )
 }
 
+/** schema.org availability for the listing status: a sold or rented home is never "InStock". */
+const AVAILABILITY_URL: Record<NonNullable<PropertyListing['availability']> | 'AVAILABLE', string> =
+  {
+    AVAILABLE: 'https://schema.org/InStock',
+    UNDER_OFFER: 'https://schema.org/LimitedAvailability',
+    SOLD: 'https://schema.org/SoldOut',
+    RENTED: 'https://schema.org/SoldOut',
+    OFF_MARKET: 'https://schema.org/Discontinued',
+  }
+
+export function schemaAvailability(availability: PropertyListing['availability']): string {
+  return AVAILABILITY_URL[availability ?? 'AVAILABLE']
+}
+
 /** schema.org RealEstateListing + BreadcrumbList for property detail pages (LL-016). */
 export function PropertyJsonLd({ property }: { property: PropertyListing }) {
   const url = `${SITE_URL}/properties/${property.slug}`
@@ -25,13 +39,16 @@ export function PropertyJsonLd({ property }: { property: PropertyListing }) {
     description: property.subtitle || property.description.slice(0, 300),
     url,
     image: (property.gallery.length > 0 ? property.gallery : [property.heroImage]).map(absoluteUrl),
-    datePosted: property.updatedAt,
+    // When the listing went live, not when it was last edited.
+    datePosted: property.publishedAt ?? property.updatedAt,
     offers: {
       '@type': 'Offer',
       price: property.priceAed,
       priceCurrency: 'AED',
-      availability: 'https://schema.org/InStock',
-      businessFunction: isBuy ? 'http://purl.org/goodrelations/v1#Sell' : 'http://purl.org/goodrelations/v1#LeaseOut',
+      availability: schemaAvailability(property.availability),
+      businessFunction: isBuy
+        ? 'http://purl.org/goodrelations/v1#Sell'
+        : 'http://purl.org/goodrelations/v1#LeaseOut',
       url,
     },
     address: {
@@ -77,7 +94,7 @@ export function ProjectJsonLd({ project }: { project: ProjectItem }) {
     description: project.overview.slice(0, 300),
     url,
     image: (project.gallery.length > 0 ? project.gallery : [project.heroImage]).map(absoluteUrl),
-    datePosted: project.updatedAt,
+    datePosted: project.publishedAt ?? project.updatedAt,
     offers: {
       '@type': 'Offer',
       price: project.startingPriceAed,

@@ -24,33 +24,39 @@ export const AVAILABILITY = {
 } as const
 export type AvailabilityStatus = keyof typeof AVAILABILITY
 
-export const propertyInputSchema = z.object({
-  title: z.string().trim().min(3, 'Enter a title.').max(140),
-  subtitle: z.string().trim().max(200).default(''),
-  slug: z.union([z.literal(''), slugSchema]).default(''),
-  referenceNumber: referenceSchema,
-  transactionType: z.enum(['BUY', 'RENT']),
-  segment: z.enum(['RESIDENTIAL', 'COMMERCIAL']),
-  propertyType: z.enum(PROPERTY_TYPES),
-  availabilityStatus: z.enum(Object.keys(AVAILABILITY) as [AvailabilityStatus]),
-  highlightLabel: z.string().trim().max(40).default(''),
-  featured: z.boolean().default(false),
-  sortOrder: z.coerce.number().int().min(0).max(100000).default(0),
-  community: z.string().trim().min(2, 'Enter the community.').max(80),
-  emirate: z.string().trim().min(2).max(40).default('Dubai'),
-  price: moneySchema,
-  priceFrequency: z.string().trim().max(20).default(''),
-  beds: z.coerce.number().int().min(0).max(50),
-  baths: z.coerce.number().int().min(0).max(50),
-  area: moneySchema,
-  completionStatus: z.enum(COMPLETION_STATUSES),
-  developer: z.string().trim().max(80).default(''),
-  description: z.string().trim().max(5000).default(''),
-  highlights: lines(20),
-  images: imagesSchema,
-  permitNumber: z.string().trim().max(40).default(''),
-  permitQrUrl: z.union([z.literal(''), imageUrlSchema]).default(''),
-})
+export const propertyInputSchema = z
+  .object({
+    title: z.string().trim().min(3, 'Enter a title.').max(140),
+    subtitle: z.string().trim().max(200).default(''),
+    slug: z.union([z.literal(''), slugSchema]).default(''),
+    referenceNumber: referenceSchema,
+    transactionType: z.enum(['BUY', 'RENT']),
+    segment: z.enum(['RESIDENTIAL', 'COMMERCIAL']),
+    propertyType: z.enum(PROPERTY_TYPES),
+    availabilityStatus: z.enum(Object.keys(AVAILABILITY) as [AvailabilityStatus]),
+    highlightLabel: z.string().trim().max(40).default(''),
+    featured: z.boolean().default(false),
+    sortOrder: z.coerce.number().int().min(0).max(100000).default(0),
+    community: z.string().trim().min(2, 'Enter the community.').max(80),
+    emirate: z.string().trim().min(2).max(40).default('Dubai'),
+    price: moneySchema,
+    priceFrequency: z.string().trim().max(20).default(''),
+    beds: z.coerce.number().int().min(0).max(50),
+    baths: z.coerce.number().int().min(0).max(50),
+    area: moneySchema,
+    completionStatus: z.enum(COMPLETION_STATUSES),
+    developer: z.string().trim().max(80).default(''),
+    description: z.string().trim().max(5000).default(''),
+    highlights: lines(20),
+    images: imagesSchema,
+    permitNumber: z.string().trim().max(40).default(''),
+    permitQrUrl: z.union([z.literal(''), imageUrlSchema]).default(''),
+  })
+  // A Madmoun QR belongs to a Trakheesi permit: the number is shown next to it, so it is required.
+  .refine((input) => !input.permitQrUrl || Boolean(input.permitNumber), {
+    message: 'Enter the DLD Trakheesi permit number for this Madmoun QR code.',
+    path: ['permitNumber'],
+  })
 
 export type PropertyInput = z.infer<typeof propertyInputSchema>
 
@@ -92,6 +98,7 @@ export interface PropertyRow {
   permitNumber?: string | null
   permitQrUrl?: string | null
   updatedAt?: Date
+  publishedAt?: Date | null
 }
 
 /** Database row -> the shape the public components render. */
@@ -131,7 +138,9 @@ export function toPropertyListing(row: PropertyRow): PropertyListing {
     developer: row.developer,
     ...(row.permitNumber ? { permitNumber: row.permitNumber } : {}),
     ...(row.permitQrUrl ? { permitQrUrl: row.permitQrUrl } : {}),
+    ...(availability !== 'AVAILABLE' && AVAILABILITY[availability] ? { availability } : {}),
     ...(row.updatedAt ? { updatedAt: row.updatedAt.toISOString() } : {}),
+    ...(row.publishedAt ? { publishedAt: row.publishedAt.toISOString() } : {}),
   }
 }
 

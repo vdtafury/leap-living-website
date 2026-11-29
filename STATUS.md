@@ -8,6 +8,10 @@
 
 ## Last updated
 
+2026-11-29 — by: Arena agent. **D-64 follow-up fixes (`D-65`):** CI/deploy unblocked (`listings.test.ts` ignores DB timestamps); JSON-LD availability follows the listing status and `datePosted` uses `publishedAt`; permit block only with a permit number (QR alone refused by validation), QR 96 px and opens full size; sticky price shows "AED 14.8M" at ≤360 px; XFF diagnostic Super Admin only; deploy backup uses the SQLite online backup API with `700`/`600` permissions, off-server copy + restore drill documented; additive `ALTER` tolerates a concurrent worker. Checks: tsc, eslint, vitest 179/179, `next build`, `verify.sh` 106/0, Playwright 35 passed / 3 skipped; backup block run against a live WAL database (500/500 rows, `integrity_check` ok, `700`/`600`). Still open: a real restore drill on staging and the off-server backup destination (O-17).
+
+### Previous update
+
 2026-11-29 — by: Antigravity. **Audit Batch 1 & Batch 2 implemented (`D-64`):**
 - **Responsive, A11y & SEO polish (Batch 1):**
   - Fixed mobile overflow (320–375 px) on `/projects` filter bar (`.ll-filter-bar--three`), `/about` buttons, property mortgage calculator, and property sticky dock.

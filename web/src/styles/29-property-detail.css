@@ -1025,9 +1025,14 @@ html.ll-pd-lock {
     color: var(--heading);
   }
 
-  .ll-pd-dock-price span {
+  .ll-pd-dock-price > span {
     font-size: 0.72rem;
     color: var(--body-text);
+  }
+
+  /* The short price (AED 14.8M) only replaces the full one where the full one would be cut. */
+  .ll-pd-dock-price-short {
+    display: none;
   }
 
   .ll-pd-dock-icon {
@@ -1220,9 +1225,21 @@ html.ll-pd-lock {
   border-top: 1px solid var(--border-subtle);
 }
 
+.ll-pd-permit-qr-link {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 8px;
+  transition: transform 0.2s ease;
+}
+
+.ll-pd-permit-qr-link:hover {
+  transform: translateY(-1px);
+}
+
 .ll-pd-permit-qr {
-  width: 60px;
-  height: 60px;
+  display: block;
+  width: 96px;
+  height: 96px;
   flex-shrink: 0;
   object-fit: contain;
   border: 1px solid var(--border-subtle);
@@ -1249,6 +1266,11 @@ html.ll-pd-lock {
   font-weight: 600;
   color: var(--heading);
   word-break: break-all;
+}
+
+.ll-pd-permit-text small {
+  font-size: 0.75rem;
+  color: var(--body-text);
 }
 
 @media (max-width: 420px) {
@@ -1294,5 +1316,22 @@ html.ll-pd-lock {
     min-height: 38px;
     padding: 0 0.75rem;
     font-size: 0.8rem;
+  }
+}
+
+/* Smallest phones (320–360px): "AED 14,800,000" no longer fits beside the three buttons, so the
+   bar shows "AED 14.8M". The full figure stays readable to screen readers. */
+@media (max-width: 360px) {
+  .ll-pd-dock-price-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .ll-pd-dock-price-short {
+    display: inline;
   }
 }
