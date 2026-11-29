@@ -116,20 +116,42 @@ jobs:
             exit 1
           }
 
-          # Automatic pre-deploy SQLite backup (WAL-safe online backup API; keeps the 10 most recent)
-          mkdir -p ~/leapliving-data/backups
-          if [ -f ~/leapliving-data/leapliving.db ]; then
+          # Automatic pre-deploy SQLite backup (keeps the 10 most recent). Online backup API first,
+          # so a live database in WAL mode is copied consistently. The app's own better-sqlite3
+          # (built for this host's Node 22) is the reliable route; sqlite3 / python3 if present.
+          # Backups hold customer data and password hashes: owner-only permissions.
+          DB=~/leapliving-data/leapliving.db
+          BACKUP_DIR=~/leapliving-data/backups
+          mkdir -p "$BACKUP_DIR"
+          chmod 700 "$BACKUP_DIR"
+          if [ -f "$DB" ]; then
             BACKUP_TS=$(date -u +%Y%m%dT%H%M%SZ)
-            BACKUP_DEST=~/leapliving-data/backups/leapliving-"$BACKUP_TS".db
-            if command -v sqlite3 >/dev/null 2>&1; then
-              sqlite3 ~/leapliving-data/leapliving.db ".timeout 5000" ".backup '$BACKUP_DEST'"
-            elif command -v python3 >/dev/null 2>&1 && python3 -c 'import sqlite3, sys; assert hasattr(sqlite3.Connection, "backup"); src = sqlite3.connect(sys.argv[1]); dst = sqlite3.connect(sys.argv[2]); src.backup(dst); dst.close(); src.close()' ~/leapliving-data/leapliving.db "$BACKUP_DEST" 2>/dev/null; then
-              true
+            BACKUP_DEST="$BACKUP_DIR/leapliving-$BACKUP_TS.db"
+            SQLITE_MODULE=~/leapliving-app-next/leapliving-app/app/node_modules/better-sqlite3
+            NODE_BIN=$(command -v node 2>/dev/null || true)
+            [ -n "$NODE_BIN" ] || NODE_BIN=$(ls -1d ~/nodevenv/*/22/bin/node ~/nodevenv/*/*/22/bin/node /opt/alt/alt-nodejs22/root/usr/bin/node 2>/dev/null | head -n 1 || true)
+            BACKUP_METHOD=""
+            if [ -n "$NODE_BIN" ] && [ -d "$SQLITE_MODULE" ] && "$NODE_BIN" -e '
+              const Database = require(process.argv[1])
+              const db = new Database(process.argv[2], { fileMustExist: true, timeout: 5000 })
+              db.backup(process.argv[3]).then(() => db.close()).catch((e) => { console.error(e.message); process.exit(1) })
+            ' "$SQLITE_MODULE" "$DB" "$BACKUP_DEST"; then
+              BACKUP_METHOD="better-sqlite3 online backup"
+            elif command -v sqlite3 >/dev/null 2>&1 && sqlite3 "$DB" ".timeout 5000" ".backup '$BACKUP_DEST'"; then
+              BACKUP_METHOD="sqlite3 .backup"
+            elif command -v python3 >/dev/null 2>&1 && python3 -c 'import sqlite3, sys; src = sqlite3.connect(sys.argv[1], timeout=5); dst = sqlite3.connect(sys.argv[2]); src.backup(dst); dst.close(); src.close()' "$DB" "$BACKUP_DEST"; then
+              BACKUP_METHOD="python3 sqlite3 backup"
             else
-              cp -p ~/leapliving-data/leapliving.db "$BACKUP_DEST"
+              # Last resort: copy the database together with its WAL so recent writes are kept.
+              cp -p "$DB" "$BACKUP_DEST"
+              [ -f "$DB-wal" ] && cp -p "$DB-wal" "$BACKUP_DEST-wal"
+              BACKUP_METHOD="file copy (db + wal)"
+              echo "::warning::No online SQLite backup tool found on the host; used a plain file copy."
             fi
-            ls -1t ~/leapliving-data/backups/leapliving-*.db | tail -n +11 | xargs -r rm -f
-            echo "Backed up leapliving.db -> leapliving-$BACKUP_TS.db"
+            [ -s "$BACKUP_DEST" ] || { echo "ERROR: backup file is empty: $BACKUP_DEST"; exit 1; }
+            chmod 600 "$BACKUP_DEST"*
+            ls -1t "$BACKUP_DIR"/leapliving-*.db | tail -n +11 | while read -r old; do rm -f "$old" "$old-wal" "$old-shm"; done
+            echo "Backed up leapliving.db -> leapliving-$BACKUP_TS.db ($BACKUP_METHOD)"
           fi
 
           # Re-link persistent hero video stored outside releases

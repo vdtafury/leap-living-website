@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import { requireActor } from '@/server/auth/current'
 import { forwardedForCount } from '@/server/request'
-import { can } from '@/modules/authorization'
+import { can, SUPER_ADMIN_ROLE } from '@/modules/authorization'
 import { dashboardSummary } from '@/modules/reporting'
 import { smtpConfigured } from '@/modules/inquiries'
 import { countPendingReviews } from '@/modules/reviews'
@@ -19,7 +19,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const [s, pendingReviews, hdrs] = await Promise.all([
     dashboardSummary(actor),
     can(actor, 'review.view') ? countPendingReviews(actor) : Promise.resolve(null),
-    can(actor, 'audit.view') ? headers() : Promise.resolve(null),
+    // Proxy diagnostics are for the Super Admin only (they describe the hosting setup).
+    actor.roleKeys.includes(SUPER_ADMIN_ROLE) ? headers() : Promise.resolve(null),
   ])
   const xffCount = hdrs ? forwardedForCount(hdrs) : null
   const trustedProxyHops = (process.env.TRUSTED_PROXY_HOPS ?? '').trim() || 'unset'

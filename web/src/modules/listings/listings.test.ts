@@ -21,6 +21,7 @@ import {
   updateProperty,
 } from '@/modules/listings'
 import { editor, nobody, superAdmin } from '@/test/actors'
+import { schemaAvailability } from '@/components/seo/listing-json-ld'
 
 beforeAll(async () => {
   await ensureReady()
@@ -55,9 +56,18 @@ const draftInput = {
 
 describe('starter content', () => {
   it('imports every listing and project so the public pages look the same', async () => {
-    // `id` is the database id (used by the save heart); everything else must match the starter data.
-    const withoutId = <T extends { id?: string }>({ id, ...rest }: T) => {
+    // `id` is the database id (used by the save heart) and `updatedAt` / `publishedAt` are database
+    // timestamps (sitemap lastmod, JSON-LD datePosted); everything else must match the starter data.
+    const iso = expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/)
+    const withoutId = <T extends { id?: string; updatedAt?: string; publishedAt?: string }>({
+      id,
+      updatedAt,
+      publishedAt,
+      ...rest
+    }: T) => {
       expect(id).toEqual(expect.any(String))
+      expect(updatedAt).toEqual(iso)
+      expect(publishedAt).toEqual(iso)
       return rest
     }
     const properties = await listPublishedProperties()
@@ -147,5 +157,42 @@ describe('crafted requests without permission are denied', () => {
       })
       expect(result.ok).toBe(false)
     }
+  })
+})
+
+describe('permit QR and listing availability', () => {
+  it('refuses a Madmoun QR without its Trakheesi permit number', async () => {
+    const result = await createProperty(editor(), {
+      ...draftInput,
+      referenceNumber: 'LL-TEST-QR',
+      title: 'QR Without Permit Villa',
+      permitNumber: '',
+      permitQrUrl: '/media/permits/qr-test.png',
+    })
+    expect(result).toEqual({ ok: false, error: expect.stringMatching(/permit number/i) })
+    const withPermit = await createProperty(editor(), {
+      ...draftInput,
+      referenceNumber: 'LL-TEST-QR2',
+      title: 'QR With Permit Villa',
+      permitNumber: '7120934561',
+      permitQrUrl: '/media/permits/qr-test.png',
+    })
+    expect(withPermit.ok).toBe(true)
+  })
+
+  it('exposes a non-available status to the page and maps it for search engines', async () => {
+    const slug = PROPERTIES[0].slug
+    expect((await getPublishedProperty(slug))?.availability).toBeUndefined()
+    await prisma.property.update({ where: { slug }, data: { availabilityStatus: 'SOLD' } })
+    try {
+      const sold = await getPublishedProperty(slug)
+      expect(sold?.availability).toBe('SOLD')
+      expect(schemaAvailability(sold?.availability)).toBe('https://schema.org/SoldOut')
+    } finally {
+      await prisma.property.update({ where: { slug }, data: { availabilityStatus: 'AVAILABLE' } })
+    }
+    expect(schemaAvailability(undefined)).toBe('https://schema.org/InStock')
+    expect(schemaAvailability('UNDER_OFFER')).toBe('https://schema.org/LimitedAvailability')
+    expect(schemaAvailability('OFF_MARKET')).toBe('https://schema.org/Discontinued')
   })
 })

@@ -24,6 +24,7 @@ import {
 } from '@/components/property/detail/property-contact'
 import { ShareButton } from '@/components/property/detail/share-button'
 import { PropertyJsonLd } from '@/components/seo/listing-json-ld'
+import { compactMoney } from '@/lib/format'
 import { ResponsiveImg } from '@/components/ui/responsive-img'
 import {
   AreaIcon,
@@ -93,6 +94,7 @@ export default async function PropertyDetailPage({
     transactionType: property.transactionType,
     statusLabel: property.statusLabel,
     priceLabel: property.priceLabel,
+    priceShort: compactMoney(property.priceAed),
     priceFrequency: property.priceFrequency,
     permitNumber: property.permitNumber,
     permitQrUrl: property.permitQrUrl,

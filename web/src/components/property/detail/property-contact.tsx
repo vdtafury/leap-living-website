@@ -19,6 +19,8 @@ export interface DealListing {
   transactionType: 'BUY' | 'RENT'
   statusLabel: string
   priceLabel: string
+  /** Short form for narrow phones (AED 14.8M); the full label is used when absent. */
+  priceShort?: string
   priceFrequency?: string
   permitNumber?: string
   permitQrUrl?: string
@@ -122,27 +124,33 @@ export function PropertyDealCard({
         </div>
       </dl>
 
-      {(listing.permitNumber || listing.permitQrUrl) && (
+      {listing.permitNumber && (
         <div className="ll-pd-permit">
           {listing.permitQrUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={listing.permitQrUrl}
-              alt={
-                listing.permitNumber
-                  ? `DLD Madmoun QR code for permit ${listing.permitNumber}`
-                  : 'DLD Madmoun QR code'
-              }
-              width={64}
-              height={64}
-              loading="lazy"
-              decoding="async"
-              className="ll-pd-permit-qr"
-            />
+            // Opens the full-size code: easier to scan from a second phone than the thumbnail.
+            <a
+              href={listing.permitQrUrl}
+              target="_blank"
+              rel="noopener"
+              className="ll-pd-permit-qr-link"
+              aria-label={`Open the DLD Madmoun QR code for permit ${listing.permitNumber} full size`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={listing.permitQrUrl}
+                alt={`DLD Madmoun QR code for permit ${listing.permitNumber}`}
+                width={96}
+                height={96}
+                loading="lazy"
+                decoding="async"
+                className="ll-pd-permit-qr"
+              />
+            </a>
           )}
           <div className="ll-pd-permit-text">
             <span>DLD Trakheesi Permit</span>
-            <strong className="tabular-nums">{listing.permitNumber || 'Verified QR'}</strong>
+            <strong className="tabular-nums">{listing.permitNumber}</strong>
+            {listing.permitQrUrl && <small>Scan the code to verify with DLD</small>}
           </div>
         </div>
       )}
@@ -185,7 +193,18 @@ export function PropertyContactDock({ listing }: { listing: DealListing }) {
   return (
     <div className={`ll-pd-dock${show ? ' is-shown' : ''}`} aria-hidden={!show} inert={!show}>
       <div className="ll-pd-dock-price">
-        <strong className="tabular-nums">{listing.priceLabel}</strong>
+        <strong className="tabular-nums">
+          {listing.priceShort && listing.priceShort !== listing.priceLabel ? (
+            <>
+              <span className="ll-pd-dock-price-full">{listing.priceLabel}</span>
+              <span className="ll-pd-dock-price-short" aria-hidden="true">
+                {listing.priceShort}
+              </span>
+            </>
+          ) : (
+            listing.priceLabel
+          )}
+        </strong>
         <span>
           {listing.priceFrequency
             ? listing.priceFrequency.replace(/^\/\s*/, 'per ')

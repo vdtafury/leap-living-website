@@ -37,7 +37,10 @@ export interface PropertyListing {
   developer: string
   permitNumber?: string
   permitQrUrl?: string
+  /** Set only when the listing is not available (Under Offer, Sold, Rented, Off Market). */
+  availability?: 'UNDER_OFFER' | 'SOLD' | 'RENTED' | 'OFF_MARKET'
   updatedAt?: string
+  publishedAt?: string
 }
 
 export interface ProjectItem {
@@ -62,6 +65,7 @@ export interface ProjectItem {
   keyFacts: { label: string; value: string }[]
   amenities: string[]
   updatedAt?: string
+  publishedAt?: string
 }
 
 export const PROPERTIES: PropertyListing[] = [
