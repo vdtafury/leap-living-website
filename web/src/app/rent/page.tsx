@@ -33,7 +33,7 @@ export default async function RentPage({
     <>
       <SiteHeader />
 
-      <main>
+      <main id="main-content">
         <ListingsHero
           mode="RENT"
           title="Properties for rent"

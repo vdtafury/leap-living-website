@@ -1,7 +1,7 @@
 import 'dotenv/config'
 import { PrismaClient } from '../../generated/client'
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
-import { SCHEMA_STATEMENTS } from './schema'
+import { ADDITIVE_COLUMNS, SCHEMA_STATEMENTS } from './schema'
 
 const url = process.env.DATABASE_URL || 'file:./storage/dev.db'
 
@@ -30,6 +30,12 @@ export function ensureSchema(): Promise<void> {
     await prisma.$queryRawUnsafe('PRAGMA journal_mode = WAL')
     await prisma.$queryRawUnsafe('PRAGMA busy_timeout = 5000')
     for (const statement of SCHEMA_STATEMENTS) await prisma.$executeRawUnsafe(statement)
+    for (const { table, column, definition } of ADDITIVE_COLUMNS) {
+      const cols = await prisma.$queryRawUnsafe<{ name: string }[]>(`PRAGMA table_info("${table}")`)
+      if (!cols.some((c) => c.name === column)) {
+        await prisma.$executeRawUnsafe(`ALTER TABLE "${table}" ADD COLUMN "${column}" ${definition}`)
+      }
+    }
   })().catch((error) => {
     schemaReady = null // retry on the next request (e.g. the disk was briefly unavailable)
     throw error

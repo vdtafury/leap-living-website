@@ -7,12 +7,19 @@ await vi.hoisted(async () => {
 
 import { ensureReady } from '@/server/bootstrap'
 import { prisma } from '@/server/db'
-import { DEFAULT_ABOUT, DEFAULT_HOME, DEFAULT_SETTINGS } from '@/data/content-defaults'
+import {
+  DEFAULT_ABOUT,
+  DEFAULT_HOME,
+  DEFAULT_PRIVACY,
+  DEFAULT_SETTINGS,
+  DEFAULT_TERMS,
+} from '@/data/content-defaults'
 import { ForbiddenError } from '@/modules/authorization'
 import {
   discardDraft,
   getContentForEditing,
   getPublishedContent,
+  getPublishedLegalDocument,
   listRevisions,
   parseDocument,
   publishContent,
@@ -207,5 +214,41 @@ describe('draft / publish', () => {
   it('denies edits without permission', async () => {
     await expect(saveDraft(nobody(), 'home', DEFAULT_HOME)).rejects.toBeInstanceOf(ForbiddenError)
     await expect(publishContent(nobody(), 'settings')).rejects.toBeInstanceOf(ForbiddenError)
+  })
+})
+
+describe('Company ORN & Legal CMS pages (D-64)', () => {
+  it('accepts optional company ORN and upgrades saved settings without it', () => {
+    const old: Record<string, unknown> = structuredClone(DEFAULT_SETTINGS)
+    delete (old.company as Record<string, unknown>).orn
+    const upgraded = parseDocument('settings', withDefaults(DEFAULT_SETTINGS, old))
+    expect(upgraded.ok).toBe(true)
+    if (upgraded.ok) expect(upgraded.data.company.orn).toBe('')
+
+    const withOrn = structuredClone(DEFAULT_SETTINGS)
+    withOrn.company.orn = '41234'
+    const parsed = parseDocument('settings', withOrn)
+    expect(parsed.ok).toBe(true)
+    if (parsed.ok) expect(parsed.data.company.orn).toBe('41234')
+  })
+
+  it('keeps privacy and terms unpublished by default and blocks publishing empty legal text', async () => {
+    expect(parseDocument('privacy', DEFAULT_PRIVACY).ok).toBe(true)
+    expect(parseDocument('terms', DEFAULT_TERMS).ok).toBe(true)
+    expect(await getPublishedLegalDocument('privacy')).toBeNull()
+    expect(await getPublishedLegalDocument('terms')).toBeNull()
+
+    expect((await saveDraft(editor(), 'privacy', DEFAULT_PRIVACY)).ok).toBe(true)
+    const emptyPublish = await publishContent(editor(), 'privacy')
+    expect(emptyPublish.ok).toBe(false)
+    expect(await getPublishedLegalDocument('privacy')).toBeNull()
+
+    const filled = structuredClone(DEFAULT_PRIVACY)
+    filled.page.body = '## Overview\n\nClient-approved privacy policy text.'
+    expect((await saveDraft(editor(), 'privacy', filled)).ok).toBe(true)
+    expect((await publishContent(editor(), 'privacy')).ok).toBe(true)
+
+    const published = await getPublishedLegalDocument('privacy')
+    expect(published?.page.body).toContain('Client-approved privacy policy text.')
   })
 })

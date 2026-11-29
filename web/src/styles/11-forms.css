@@ -6,9 +6,17 @@
   padding: 1.25rem 1.5rem;
   margin-bottom: 2rem;
   display: grid;
-  grid-template-columns: repeat(4, 1fr) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
   gap: 1rem;
   align-items: end;
+}
+
+.ll-filter-bar--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+}
+
+.ll-filter-bar > div {
+  min-width: 0;
 }
 
 .ll-form-card {

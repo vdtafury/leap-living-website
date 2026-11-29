@@ -19,17 +19,15 @@ export {
   type PixxiListingType,
   type PixxiRawListing,
 } from './domain/pixxi'
-export {
-  processPixxiLeadOutbox,
-  queuePixxiLead,
-  retryPixxiLeads,
-  startPixxiLeadWorker,
-} from './application/leads'
+export { processPixxiLeadOutbox, queuePixxiLead, retryPixxiLeads } from './application/leads'
 export {
   getPixxiStatus,
   handlePixxiWebhookEvent,
-  startPixxiSyncWorker,
   syncPixxiCatalog,
   type SyncResult,
 } from './application/sync'
-export { startPixxiWorkers } from './application/workers'
+export {
+  startPixxiLeadWorker,
+  startPixxiSyncWorker,
+  startPixxiWorkers,
+} from './application/workers'

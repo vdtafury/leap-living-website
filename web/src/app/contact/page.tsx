@@ -37,7 +37,7 @@ export default async function ContactPage({
     <>
       <SiteHeader />
 
-      <main>
+      <main id="main-content">
         <section className="ll-page-hero">
           <div className="ll-container">
             <div className="ll-breadcrumbs">

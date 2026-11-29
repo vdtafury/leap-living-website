@@ -24,7 +24,7 @@ export function AboutView({
     <>
       <SiteHeader />
 
-      <main>
+      <main id="main-content">
         <section className="ll-page-hero">
           <div className="ll-container ll-two-col" style={{ gap: '3rem', alignItems: 'center' }}>
             <div>

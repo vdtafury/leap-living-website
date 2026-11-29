@@ -17,7 +17,7 @@ import {
 } from '../domain/pixxi'
 import { fetchPixxiListingsPage, fetchPixxiSingleListing } from '../infrastructure/client'
 
-const PAGE_SIZE = 50
+const PAGE_SIZE = 200
 const MAX_PAGES_PER_TYPE = 50
 /** Pixxi API recommends >= 2 seconds between read requests. */
 const DEFAULT_PAGE_DELAY_MS = 2_100
@@ -611,17 +611,4 @@ export async function getPixxiStatus(
     recentRuns,
     recentLeads,
   }
-}
-
-let syncTimer: ReturnType<typeof setInterval> | null = null
-
-export function startPixxiSyncWorker() {
-  const config = readPixxiConfig()
-  if (syncTimer || !config.enabled || process.env.NODE_ENV === 'test') return
-  syncTimer = setInterval(() => {
-    syncPixxiCatalog({ trigger: 'SCHEDULED' }).catch((err) =>
-      console.error('[pixxi] scheduled sync failed', err),
-    )
-  }, config.syncIntervalMinutes * 60_000)
-  syncTimer.unref?.()
 }

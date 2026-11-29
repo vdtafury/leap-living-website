@@ -22,6 +22,8 @@ export const DEFAULT_SETTINGS = {
     addressStreet: SITE.address.street,
     addressLocality: SITE.address.locality,
     region: 'Dubai, United Arab Emirates',
+    // D-64: RERA Office Registration Number (ORN), supplied by client before launch. Hidden in footer while empty.
+    orn: '',
   },
   social: {
     instagram: SITE.socials.instagram,
@@ -204,6 +206,49 @@ export interface TeamMember {
   brn: string
   email: string
   linkedin: string
+}
+
+export interface LegalContent {
+  seo: {
+    title: string
+    description: string
+  }
+  page: {
+    title: string
+    updatedLabel: string
+    intro: string
+    body: string
+  }
+}
+
+/**
+ * D-64: Legal pages are CMS-managed and remain unpublished until the client supplies
+ * approved copy (AGENTS.md §2.4). Never invent legal prose here.
+ */
+export const DEFAULT_PRIVACY: LegalContent = {
+  seo: {
+    title: 'Privacy Policy | LEAP LIVING Real Estate Consultancy — Dubai',
+    description: 'Privacy Policy for Leap Living Real Estate Consultancy in Dubai, UAE.',
+  },
+  page: {
+    title: 'Privacy Policy',
+    updatedLabel: '',
+    intro: '',
+    body: '',
+  },
+}
+
+export const DEFAULT_TERMS: LegalContent = {
+  seo: {
+    title: 'Terms of Use | LEAP LIVING Real Estate Consultancy — Dubai',
+    description: 'Terms of Use for Leap Living Real Estate Consultancy in Dubai, UAE.',
+  },
+  page: {
+    title: 'Terms of Use',
+    updatedLabel: '',
+    intro: '',
+    body: '',
+  },
 }
 
 export type SiteSettings = typeof DEFAULT_SETTINGS

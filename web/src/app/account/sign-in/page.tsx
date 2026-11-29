@@ -7,7 +7,11 @@ import { parseFavoriteKey, safeNextPath } from '@/modules/customers'
 import { AuthShell } from '@/components/account/auth-shell'
 import { CookieBlockedNotice, SignInForm } from '@/components/account/account-forms'
 
-export const metadata: Metadata = { title: 'Sign in | LEAP LIVING' }
+export const metadata: Metadata = {
+  title: 'Sign in | LEAP LIVING',
+  alternates: { canonical: null },
+  robots: { index: false, follow: false },
+}
 
 type Search = Promise<Record<string, string | string[] | undefined>>
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''

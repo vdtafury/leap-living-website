@@ -51,7 +51,7 @@ export function ProjectListingBrowser({
 
   return (
     <div>
-      <div className="ll-filter-bar" style={{ gridTemplateColumns: 'repeat(3, 1fr) auto' }}>
+      <div className="ll-filter-bar ll-filter-bar--three">
         <div>
           <label htmlFor="prj-community" className="ll-field-label">
             District / Community

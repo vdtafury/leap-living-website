@@ -4,6 +4,7 @@ import {
   formatArea,
   formatMoney,
   imagesSchema,
+  imageUrlSchema,
   lines,
   moneySchema,
   parseJsonArray,
@@ -48,6 +49,7 @@ export const propertyInputSchema = z.object({
   highlights: lines(20),
   images: imagesSchema,
   permitNumber: z.string().trim().max(40).default(''),
+  permitQrUrl: z.union([z.literal(''), imageUrlSchema]).default(''),
 })
 
 export type PropertyInput = z.infer<typeof propertyInputSchema>
@@ -87,6 +89,9 @@ export interface PropertyRow {
   description: string
   highlights: string
   images: string
+  permitNumber?: string | null
+  permitQrUrl?: string | null
+  updatedAt?: Date
 }
 
 /** Database row -> the shape the public components render. */
@@ -124,6 +129,9 @@ export function toPropertyListing(row: PropertyRow): PropertyListing {
     description: row.description,
     highlights: parseJsonArray<string>(row.highlights),
     developer: row.developer,
+    ...(row.permitNumber ? { permitNumber: row.permitNumber } : {}),
+    ...(row.permitQrUrl ? { permitQrUrl: row.permitQrUrl } : {}),
+    ...(row.updatedAt ? { updatedAt: row.updatedAt.toISOString() } : {}),
   }
 }
 

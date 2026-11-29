@@ -35,6 +35,9 @@ export interface PropertyListing {
   description: string
   highlights: string[]
   developer: string
+  permitNumber?: string
+  permitQrUrl?: string
+  updatedAt?: string
 }
 
 export interface ProjectItem {
@@ -58,6 +61,7 @@ export interface ProjectItem {
   overview: string
   keyFacts: { label: string; value: string }[]
   amenities: string[]
+  updatedAt?: string
 }
 
 export const PROPERTIES: PropertyListing[] = [

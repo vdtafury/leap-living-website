@@ -3,6 +3,7 @@ export {
   getContentForEditing,
   getDraftContent,
   getPublishedContent,
+  getPublishedLegalDocument,
   listRevisions,
   publishContent,
   restoreRevision,
@@ -16,5 +17,6 @@ export {
   parseDocument,
   type DocumentKey,
   type DocumentTypes,
+  type LegalDocumentKey,
 } from './domain/registry'
 export { isFieldMap, withDefaults, type Field, type Fields, type SectionDef } from './domain/fields'

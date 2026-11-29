@@ -20,6 +20,7 @@ const SOCIAL_ICONS = [
 /** Footer markup. Data comes from the published site settings (SiteFooter, server). */
 export function SiteFooterView({ settings = DEFAULT_SETTINGS }: { settings?: SiteSettings }) {
   const { company, social, footer } = settings
+  const orn = company.orn?.trim()
   const socialLinks = SOCIAL_ICONS.filter(({ key }) => social[key]).map((item) => ({
     ...item,
     href: social[item.key],
@@ -106,7 +107,7 @@ export function SiteFooterView({ settings = DEFAULT_SETTINGS }: { settings?: Sit
 
         <div className="ll-footer-bottom">
           <span>{footer.copyright}</span>
-          <span>{footer.note}</span>
+          <span>{orn ? `RERA ORN ${orn} · ${footer.note}` : footer.note}</span>
         </div>
       </div>
     </footer>

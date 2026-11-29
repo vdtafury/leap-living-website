@@ -20,6 +20,8 @@ export interface DealListing {
   statusLabel: string
   priceLabel: string
   priceFrequency?: string
+  permitNumber?: string
+  permitQrUrl?: string
 }
 
 function useListingLinks(listing: DealListing): ListingContactLinks | null {
@@ -119,6 +121,31 @@ export function PropertyDealCard({
           <dd>{listing.statusLabel}</dd>
         </div>
       </dl>
+
+      {(listing.permitNumber || listing.permitQrUrl) && (
+        <div className="ll-pd-permit">
+          {listing.permitQrUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={listing.permitQrUrl}
+              alt={
+                listing.permitNumber
+                  ? `DLD Madmoun QR code for permit ${listing.permitNumber}`
+                  : 'DLD Madmoun QR code'
+              }
+              width={64}
+              height={64}
+              loading="lazy"
+              decoding="async"
+              className="ll-pd-permit-qr"
+            />
+          )}
+          <div className="ll-pd-permit-text">
+            <span>DLD Trakheesi Permit</span>
+            <strong className="tabular-nums">{listing.permitNumber || 'Verified QR'}</strong>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

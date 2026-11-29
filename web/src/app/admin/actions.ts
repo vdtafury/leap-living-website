@@ -114,6 +114,7 @@ function listingInput(formData: FormData) {
     description: text(formData, 'description'),
     highlights: lines('highlights'),
     permitNumber: text(formData, 'permitNumber'),
+    permitQrUrl: text(formData, 'permitQrUrl'),
     // project
     status: text(formData, 'status'),
     startingPrice: text(formData, 'startingPrice'),
@@ -233,6 +234,11 @@ export async function contentStatusAction(formData: FormData) {
   })
   const error = !result.ok ? result.error : !result.value.ok ? result.value.error : null
   revalidatePath('/admin', 'layout')
+  if (key === 'privacy' || key === 'terms') {
+    revalidatePath(`/${key}`)
+    revalidatePath('/', 'layout')
+  }
+  if (key === 'settings') revalidatePath('/', 'layout')
   const messages: Record<string, string> = {
     publish: 'Published: the site shows this version now.',
     discard: 'Draft discarded.',

@@ -1,5 +1,7 @@
 import Link from 'next/link'
+import { headers } from 'next/headers'
 import { requireActor } from '@/server/auth/current'
+import { forwardedForCount } from '@/server/request'
 import { can } from '@/modules/authorization'
 import { dashboardSummary } from '@/modules/reporting'
 import { smtpConfigured } from '@/modules/inquiries'
@@ -14,10 +16,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   if (!can(actor, 'dashboard.view')) {
     return <PageHead title={`Welcome, ${actor.name}`} description="Your role has no dashboard." />
   }
-  const [s, pendingReviews] = await Promise.all([
+  const [s, pendingReviews, hdrs] = await Promise.all([
     dashboardSummary(actor),
     can(actor, 'review.view') ? countPendingReviews(actor) : Promise.resolve(null),
+    can(actor, 'audit.view') ? headers() : Promise.resolve(null),
   ])
+  const xffCount = hdrs ? forwardedForCount(hdrs) : null
+  const trustedProxyHops = (process.env.TRUSTED_PROXY_HOPS ?? '').trim() || 'unset'
   const total = (counts: Record<string, number> | null) =>
     counts ? Object.values(counts).reduce((a, b) => a + b, 0) : 0
 
@@ -119,6 +124,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             </tbody>
           </table>
         </div>
+      )}
+      {xffCount !== null && (
+        <p className="adm-sub" style={{ marginTop: '1rem' }}>
+          Proxy diagnostics (Super Admin): <code>X-Forwarded-For</code> entries on this request ={' '}
+          <strong>{xffCount}</strong> · <code>TRUSTED_PROXY_HOPS</code> ={' '}
+          <strong>{trustedProxyHops}</strong>
+        </p>
       )}
     </>
   )

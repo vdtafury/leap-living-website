@@ -34,6 +34,8 @@ const TEST_ENV = {
   PIXXI_FORM_LISTING_NAME: 'Listing Leads',
   PIXXI_FORM_SELL_ID: 'form-sell-1',
   PIXXI_FORM_SELL_NAME: 'Seller Leads',
+  PIXXI_FORM_RENT_ID: 'form-rent-1',
+  PIXXI_FORM_RENT_NAME: 'Rent Leads',
   PIXXI_WEBHOOK_SECRET: 'wh-secret-123',
   PIXXI_HIDE_STARTER_ON_SYNC: 'true',
 }
@@ -49,7 +51,8 @@ describe('pixxi domain helpers', () => {
     expect(resolvePixxiForm('CONSULTATION', null, cfg).formId).toBe('form-gen-1')
     expect(resolvePixxiForm('LIST_PROPERTY', null, cfg).formId).toBe('form-sell-1')
     expect(resolvePixxiForm('VALUATION', null, cfg).formId).toBe('form-sell-1')
-    expect(resolvePixxiForm('PROPERTY_INQUIRY', 'PX-1001', cfg).formId).toBe('form-list-1')
+    expect(resolvePixxiForm('CONSULTATION', null, cfg, 'RENT').formId).toBe('form-rent-1')
+    expect(resolvePixxiForm('PROPERTY_INQUIRY', 'PX-1001', cfg, 'RENT').formId).toBe('form-list-1')
 
     const payload = buildPixxiLeadPayload(
       {

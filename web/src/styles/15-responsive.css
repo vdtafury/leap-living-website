@@ -6,10 +6,14 @@
   .ll-services-catalog-grid,
   .ll-leadership-panel,
   .ll-filter-bar,
+  .ll-filter-bar--three,
   .ll-detail-layout {
     /* minmax(0, 1fr) lets wide children (gallery, sliders) shrink instead of
        pushing the page wider than the viewport */
     grid-template-columns: minmax(0, 1fr);
+  }
+  .ll-filter-bar .ll-btn {
+    width: 100%;
   }
   .ll-footer-grid {
     grid-template-columns: 1fr;

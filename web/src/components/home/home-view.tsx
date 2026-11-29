@@ -69,7 +69,7 @@ export function HomeView({
       {jsonLd}
       <SiteHeader />
 
-      <main>
+      <main id="main-content">
         {/* ==================== CINEMATIC HERO ==================== */}
         <section className="ll-hero">
           <HeroVideoBackdrop hasVideo={hasHeroVideo} />

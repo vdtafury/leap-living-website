@@ -21,7 +21,7 @@ export default function ErrorPage({
   return (
     <>
       <SiteHeader />
-      <main>
+      <main id="main-content">
         <StatusPage
           code="Error"
           eyebrow="Something went wrong"

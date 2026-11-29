@@ -84,14 +84,16 @@ export function readPixxiConfig(env: Env = process.env): PixxiConfig {
   }
 }
 
-/** Picks the right Pixxi Form target based on inquiry intent and whether a Pixxi listing is linked. */
+/** Picks the right Pixxi Form target based on inquiry intent, transaction type, and linked listing. */
 export function resolvePixxiForm(
   inquiryType: string,
   pixxiPropertyId: string | null | undefined,
   config: PixxiConfig,
+  transactionType?: 'BUY' | 'RENT' | null,
 ): PixxiFormTarget {
   if (pixxiPropertyId && config.forms.listing.formId) return config.forms.listing
   if (inquiryType === 'VALUATION' || inquiryType === 'LIST_PROPERTY') return config.forms.sell
+  if (transactionType === 'RENT') return config.forms.rent
   if (inquiryType === 'PROPERTY_INQUIRY' || inquiryType === 'PROJECT_BRIEFING') {
     return config.forms.listing.formId ? config.forms.listing : config.forms.buy
   }

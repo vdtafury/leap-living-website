@@ -132,6 +132,7 @@ export const SCHEMA_STATEMENTS: readonly string[] = [
     "highlights" TEXT NOT NULL DEFAULT '[]',
     "images" TEXT NOT NULL DEFAULT '[]',
     "permitNumber" TEXT,
+    "permitQrUrl" TEXT,
     "publishedAt" DATETIME,
     "deletedAt" DATETIME,
     "createdById" TEXT,
@@ -335,4 +336,12 @@ export const SCHEMA_STATEMENTS: readonly string[] = [
     "finishedAt" DATETIME
   )`,
   `CREATE INDEX IF NOT EXISTS "PixxiSyncRun_startedAt_idx" ON "PixxiSyncRun"("startedAt")`,
+]
+
+/**
+ * Idempotent nullable columns added after initial deployment (D-64).
+ * Checked via PRAGMA table_info in ensureSchema() so existing SQLite databases upgrade safely.
+ */
+export const ADDITIVE_COLUMNS: readonly { table: string; column: string; definition: string }[] = [
+  { table: 'Property', column: 'permitQrUrl', definition: 'TEXT' },
 ]

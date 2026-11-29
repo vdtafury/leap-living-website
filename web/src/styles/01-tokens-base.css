@@ -85,6 +85,33 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.15;
 }
 
+h1 {
+  font-size: 2rem;
+}
+
+.ll-skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 9999;
+  padding: 0.65rem 1.15rem;
+  border-radius: 999px;
+  background: var(--dark-teal);
+  color: var(--white);
+  font-size: 0.86rem;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(10, 52, 54, 0.28);
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+
+.ll-skip-link:focus,
+.ll-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--brand-teal);
+  outline-offset: 2px;
+}
+
 p {
   margin: 0;
 }

@@ -85,9 +85,16 @@ export const PROPERTY_SECTIONS: FormSection[] = [
       { name: 'area', label: 'Built-up area (sq ft)', type: 'money', required: true },
       {
         name: 'permitNumber',
-        label: 'Permit number',
+        label: 'DLD Trakheesi permit number',
         max: 40,
-        help: 'Advertising permit, when issued.',
+        help: 'Advertising permit number shown on the property page when set.',
+      },
+      {
+        name: 'permitQrUrl',
+        label: 'Madmoun QR image',
+        type: 'image',
+        wide: true,
+        help: 'Optional DLD Madmoun QR code image uploaded via the media library.',
       },
     ],
   },

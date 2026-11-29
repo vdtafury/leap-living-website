@@ -212,6 +212,14 @@ export async function ListingIndex({
                       ) : (
                         <Badge value={row.publicationStatus} />
                       )}
+                      {isProperty &&
+                        !row.deletedAt &&
+                        row.publicationStatus === 'PUBLISHED' &&
+                        !row.permitNumber && (
+                          <div style={{ marginTop: '0.25rem' }}>
+                            <Badge value="PENDING" label="no permit" />
+                          </div>
+                        )}
                       {isProperty && row.availabilityStatus !== 'AVAILABLE' && (
                         <div className="adm-sub">
                           {AVAILABILITY[row.availabilityStatus as keyof typeof AVAILABILITY]}

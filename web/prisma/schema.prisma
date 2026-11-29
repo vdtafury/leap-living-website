@@ -176,6 +176,8 @@ model Property {
   /// JSON array of { url, alt }; the first image is the cover
   images             String    @default("[]")
   permitNumber       String?
+  /// Optional DLD Madmoun QR image path (/media/...) or trusted URL (LL-001, D-64)
+  permitQrUrl        String?
   publishedAt        DateTime?
   deletedAt          DateTime?
   createdById        String?

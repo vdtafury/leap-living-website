@@ -5,6 +5,7 @@ import { DOCUMENTS, type DocumentKey } from '../domain/registry'
 export async function seedContent(db: Pick<typeof prisma, 'contentDocument'>): Promise<number> {
   let created = 0
   for (const key of Object.keys(DOCUMENTS) as DocumentKey[]) {
+    if (!DOCUMENTS[key].seedPublished) continue
     if (await db.contentDocument.findUnique({ where: { key } })) continue
     const json = JSON.stringify(DOCUMENTS[key].defaults)
     await db.contentDocument.create({

@@ -154,3 +154,11 @@
 .ll-btn-full {
   width: 100%;
 }
+
+@media (max-width: 480px) {
+  .ll-btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}

@@ -29,8 +29,18 @@ export async function queuePixxiLead(
   env: Record<string, string | undefined> = process.env,
 ): Promise<void> {
   let pixxiPropertyId: string | null = null
+  let transactionType: 'BUY' | 'RENT' | null = inquiry.pagePath?.startsWith('/rent') ? 'RENT' : null
 
   if (inquiry.listingType && inquiry.listingId) {
+    if (inquiry.listingType === 'PROPERTY') {
+      const prop = await db.property.findUnique({
+        where: { id: inquiry.listingId },
+        select: { transactionType: true },
+      })
+      if (prop?.transactionType === 'RENT' || prop?.transactionType === 'BUY') {
+        transactionType = prop.transactionType
+      }
+    }
     const link = await db.pixxiLink.findUnique({
       where: {
         entityType_entityId: { entityType: inquiry.listingType, entityId: inquiry.listingId },
@@ -44,9 +54,12 @@ export async function queuePixxiLead(
     if (propMatch) {
       const prop = await db.property.findUnique({
         where: { slug: propMatch[1] },
-        select: { id: true },
+        select: { id: true, transactionType: true },
       })
       if (prop) {
+        if (prop.transactionType === 'RENT' || prop.transactionType === 'BUY') {
+          transactionType = prop.transactionType
+        }
         const link = await db.pixxiLink.findUnique({
           where: { entityType_entityId: { entityType: 'PROPERTY', entityId: prop.id } },
           select: { pixxiId: true },
@@ -69,8 +82,11 @@ export async function queuePixxiLead(
   }
 
   const config = readPixxiConfig(env)
-  const form = resolvePixxiForm(inquiry.type, pixxiPropertyId, config)
+  const form = resolvePixxiForm(inquiry.type, pixxiPropertyId, config, transactionType)
   const payload = buildPixxiLeadPayload(inquiry, pixxiPropertyId, form)
+  if (transactionType && payload.extraData && typeof payload.extraData === 'object') {
+    ;(payload.extraData as Record<string, unknown>).transactionType = transactionType
+  }
 
   await db.pixxiLeadOutbox.create({
     data: {
@@ -161,7 +177,13 @@ async function runLeadBatch(
           ? (parsed.extraData as Record<string, unknown>)
           : {}
       const inquiryType = typeof extra.inquiryType === 'string' ? extra.inquiryType : 'CONSULTATION'
-      const resolved = resolvePixxiForm(inquiryType, row.pixxiPropertyId, config)
+      const txType =
+        extra.transactionType === 'RENT' || extra.transactionType === 'BUY'
+          ? extra.transactionType
+          : typeof extra.pagePath === 'string' && extra.pagePath.startsWith('/rent')
+            ? 'RENT'
+            : null
+      const resolved = resolvePixxiForm(inquiryType, row.pixxiPropertyId, config, txType)
       const formId = row.formId || resolved.formId
       const formName = row.formName || resolved.formName
       if (!formId) throw new Error('PIXXI_FORM_GENERAL_ID is not configured.')
@@ -227,17 +249,4 @@ export async function retryPixxiLeads(actor: Actor, id?: string) {
   })
   const result = await processPixxiLeadOutbox()
   return { ok: true as const, ...result }
-}
-
-let leadTimer: ReturnType<typeof setInterval> | null = null
-
-export function startPixxiLeadWorker(intervalMs = 60_000) {
-  const config = readPixxiConfig()
-  if (leadTimer || !config.enabled || !config.forms.general.formId || process.env.NODE_ENV === 'test') {
-    return
-  }
-  leadTimer = setInterval(() => {
-    processPixxiLeadOutbox().catch((err) => console.error('[pixxi] lead worker failed', err))
-  }, intervalMs)
-  leadTimer.unref?.()
 }

@@ -62,7 +62,7 @@ export default function SellPage() {
     <>
       <SiteHeader />
 
-      <main>
+      <main id="main-content">
         {/* 1. Owners' header: the quick "List With Us" form beside a light photo pair (D-60) */}
         <section className="ll-sell-hero ll-pill-fields" aria-labelledby="sell-title">
           <div className="ll-container ll-sell-hero-inner">

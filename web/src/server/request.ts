@@ -25,12 +25,43 @@ export function urlMatchesHost(url: string, host: string | null): boolean {
 }
 
 /**
- * Best-effort client IP. Behind cPanel's Apache/Passenger proxy the address arrives in
- * X-Forwarded-For (first entry). It can be spoofed, so use it only for rate limiting and
- * hashed abuse tracing, never for access decisions.
+ * Number of entries in X-Forwarded-For (diagnostic only; never exposes raw IP addresses).
  */
-export function clientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+export function forwardedForCount(headers: Headers): number {
+  const raw = headers.get('x-forwarded-for')
+  if (!raw) return 0
+  return raw
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean).length
+}
+
+/**
+ * Best-effort client IP.
+ * When TRUSTED_PROXY_HOPS is set to a positive integer N (e.g. 1 behind Apache/Passenger),
+ * reads the Nth entry from the right so client-spoofed left-hand X-Forwarded-For entries
+ * cannot bypass rate limits (LL-005). When unset, falls back to the first entry so unverified
+ * proxy chains never collapse all visitors onto one proxy IP.
+ */
+export function clientIp(
+  request: Request,
+  env: Record<string, string | undefined> = process.env,
+): string {
+  const header = request.headers.get('x-forwarded-for')
+  const parts = header
+    ? header
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean)
+    : []
+  const hopsRaw = Number((env.TRUSTED_PROXY_HOPS ?? '').trim())
+  const hops = Number.isInteger(hopsRaw) && hopsRaw > 0 ? hopsRaw : 0
+  const forwarded =
+    parts.length > 0
+      ? hops > 0
+        ? parts[Math.max(0, parts.length - hops)]
+        : parts[0]
+      : undefined
   const raw = forwarded || request.headers.get('x-real-ip')?.trim() || 'unknown'
   return raw.slice(0, 64)
 }

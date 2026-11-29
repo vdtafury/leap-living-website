@@ -37,7 +37,7 @@ export default async function BuyPage({
     <>
       <SiteHeader />
 
-      <main>
+      <main id="main-content">
         <ListingsHero
           mode="BUY"
           title="Properties for sale"

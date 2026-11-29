@@ -14,7 +14,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader />
-      <main className="ll-acc-main">{children}</main>
+      <main id="main-content" className="ll-acc-main">{children}</main>
       <SiteFooter />
     </>
   )

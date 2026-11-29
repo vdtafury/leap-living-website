@@ -165,7 +165,7 @@ type Option = { value: string; label: string }
 export interface FieldSpec {
   name: string
   label: string
-  type?: 'text' | 'number' | 'textarea' | 'select' | 'checkbox' | 'money'
+  type?: 'text' | 'number' | 'textarea' | 'select' | 'checkbox' | 'money' | 'image'
   options?: Option[]
   help?: string
   required?: boolean
@@ -175,8 +175,125 @@ export interface FieldSpec {
   rows?: number
 }
 
-function Field({ spec, value }: { spec: FieldSpec; value: string | boolean }) {
+function SingleImageField({
+  spec,
+  initialValue,
+  csrf,
+}: {
+  spec: FieldSpec
+  initialValue: string
+  csrf: string
+}) {
   const id = `f-${spec.name}`
+  const [url, setUrl] = useState(initialValue)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  async function onUpload(files: FileList | null) {
+    const file = files?.[0]
+    if (!file) return
+    setBusy(true)
+    setError(null)
+    try {
+      const body = new FormData()
+      body.append('file', file)
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body,
+        headers: { 'x-csrf-token': csrf },
+        credentials: 'same-origin',
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok || !data.ok) {
+        setError(data.error ?? `Upload failed (${response.status})`)
+      } else {
+        setUrl(data.asset.url)
+      }
+    } catch {
+      setError('Upload failed, check the connection.')
+    } finally {
+      setBusy(false)
+      if (fileInput.current) fileInput.current.value = ''
+    }
+  }
+
+  return (
+    <div className={`adm-field ${spec.wide ? 'adm-field-wide' : ''}`}>
+      <label className="adm-label" htmlFor={id}>
+        {spec.label}
+      </label>
+      <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        {url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={url}
+            alt={spec.label}
+            style={{
+              width: 64,
+              height: 64,
+              objectFit: 'contain',
+              borderRadius: 6,
+              border: '1px solid var(--adm-border)',
+              background: '#fff',
+              padding: 2,
+            }}
+          />
+        )}
+        <input
+          id={id}
+          name={spec.name}
+          className="adm-input"
+          style={{ flex: '1 1 220px' }}
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="/media/..."
+          maxLength={600}
+        />
+        <label className="adm-btn adm-btn-ghost adm-btn-sm" style={{ cursor: 'pointer' }}>
+          {busy ? 'Uploading…' : 'Upload QR'}
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={busy}
+            style={{ display: 'none' }}
+            onChange={(e) => onUpload(e.target.files)}
+          />
+        </label>
+        {url && (
+          <button
+            type="button"
+            className="adm-btn adm-btn-danger adm-btn-sm"
+            onClick={() => setUrl('')}
+          >
+            Clear
+          </button>
+        )}
+      </div>
+      {error && (
+        <div className="adm-alert adm-alert-error" role="alert" style={{ marginTop: '0.4rem' }}>
+          {error}
+        </div>
+      )}
+      {spec.help && <span className="adm-field-help">{spec.help}</span>}
+    </div>
+  )
+}
+
+function Field({
+  spec,
+  value,
+  csrf,
+}: {
+  spec: FieldSpec
+  value: string | boolean
+  csrf: string
+}) {
+  const id = `f-${spec.name}`
+  if (spec.type === 'image') {
+    return <SingleImageField spec={spec} initialValue={String(value)} csrf={csrf} />
+  }
   if (spec.type === 'checkbox') {
     return (
       <label className={`adm-check ${spec.wide ? 'adm-field-wide' : ''}`}>
@@ -280,7 +397,7 @@ export function ListingForm({
             {section.help && <p className="adm-help">{section.help}</p>}
             <div className="adm-grid">
               {section.fields.map((spec) => (
-                <Field key={spec.name} spec={spec} value={values[spec.name] ?? ''} />
+                <Field key={spec.name} spec={spec} value={values[spec.name] ?? ''} csrf={csrf} />
               ))}
             </div>
           </div>

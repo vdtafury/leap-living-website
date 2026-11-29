@@ -36,7 +36,7 @@ What `package-cpanel.sh` verifies before zipping:
 - builds the Next.js standalone bundle;
 - rebuilds `better-sqlite3` with `scripts/deployment/glibc-compat/` so it needs **glibc ≤ 2.28**;
 - verifies every `.node` native binary in the bundle (`better-sqlite3`, `sharp`, `@node-rs/argon2`) needs **glibc ≤ 2.28** and runs real smoke calls (SQLite query, Sharp WebP encode, Argon2id hash/verify);
-- boots the standalone server and verifies `/api/health` (`"db":"up"`), `/`, `/buy`, `/account/sign-in`, `/admin` redirect guard, optional hero video HTTP 206, and all 21 SQLite tables;
+- boots the standalone server and verifies `/api/health` (`"db":"up"`), `/`, `/buy`, `/account/sign-in`, `/admin` redirect guard, optional hero video HTTP 206, and all 24 SQLite tables;
 - writes two archives to `web/deploy-out/`:
 
 | Archive | Extract in | When |
@@ -44,9 +44,9 @@ What `package-cpanel.sh` verifies before zipping:
 | `leapliving-app-<stamp>.zip` | `/home/leaplivi/` → `leapliving-app/app/…` | every deploy |
 | `leapliving-data-initial.zip` | `/home/leaplivi/` → `leapliving-data/leapliving.db` | **first deploy only**. Never extract it over a live database |
 
-### The client's hero video (web-optimized 1080p, ~25 MB, git-ignored)
+### The client's hero video (cinema-grade 1080p30 H.264, 57.4 MB, git-ignored)
 
-The homepage plays one video (`public/videos/hero/client-hero-original.mp4`), web-encoded at crisp 1080p H.264 (~25 MB, ~2.8 Mbps, faststart, D-53) so it streams smoothly from London cPanel without buffering.
+The homepage plays one video (`public/videos/hero/client-hero-original.mp4`), encoded at 1080p @ 30 fps H.264 High (`57.4 MB`, `6.5 Mbps`, `faststart`, `D-53`) so every browser hardware-decodes it reliably with zero jump from frame 0.
 
 - **With Option A (GitHub Actions / Auto-Deploy):** upload `client-hero-original.mp4` **once** to `/home/leaplivi/leapliving-data/client-hero-original.mp4`. Link it into the app so Next.js serves it cleanly with HTTP 206 byte-range streaming and `next.config.ts` headers (the SSH auto-deploy workflow re-creates this symlink automatically on every deploy; do **not** put symlinks into `~/staging.leapliving.ae/videos/`, because Apache runs as `nobody` and cannot read `/home/leaplivi/leapliving-data/`):
   ```bash
@@ -59,8 +59,8 @@ The homepage plays one video (`public/videos/hero/client-hero-original.mp4`), we
 ### Option C — Automatic SSH deploy to staging (`.github/workflows/deploy-staging.yml`)
 
 Once three GitHub Actions secrets are configured (`CPANEL_HOST=195.250.23.54`, `CPANEL_USER=leaplivi`, `CPANEL_SSH_KEY`), every push to `feat/multi-page-platform` touching `web/**` (or a manual run of **Deploy to Staging (cPanel)**):
-1. Runs lint, typecheck, unit tests, and `package-cpanel.sh` (`manylinux_2_28`, Node 22, 21-table smoke test).
-2. Uploads the zip over SSH, swaps only `~/leapliving-app/app` (keeping CloudLinux's virtualenv symlink and `~/leapliving-data/` untouched), keeps the previous release at `~/leapliving-app/app-prev`, and re-links `client-hero-original.mp4`.
+1. Runs lint, typecheck, unit tests, and `package-cpanel.sh` (`manylinux_2_28`, Node 22, 24-table smoke test).
+2. Uploads the zip over SSH, saves an automatic pre-deploy backup of `~/leapliving-data/leapliving.db` to `~/leapliving-data/backups/leapliving-<stamp>.db` (keeping the last 10), swaps only `~/leapliving-app/app` (keeping CloudLinux's virtualenv symlink and `~/leapliving-data/` untouched), keeps the previous release at `~/leapliving-app/app-prev`, and re-links `client-hero-original.mp4`.
 3. Triggers Passenger restart via `touch ~/leapliving-app/tmp/restart.txt`.
 4. Verifies `https://staging.leapliving.ae/api/health` (`"db":"up"`), and automatically rolls back to `app-prev` if health fails.
 
@@ -100,7 +100,10 @@ Environment variables (set in the Setup Node.js App screen):
 | `ADMIN_PASSWORD` | Temporary password, ≥ 12 chars, must not contain `ADMIN_USER` (forced change on first sign-in) |
 | `IP_HASH_SECRET` | Long random string (32+ chars) for keyed IP hashing on form submissions |
 
-Optional (add once O-19 SMTP credentials are ready): `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `MAIL_TO`.
+Optional environment variables (set in Setup Node.js App → Restart):
+- **SMTP (O-19):** `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `MAIL_TO`.
+- **Reverse-proxy rate-limit hardening (D-64):** `TRUSTED_PROXY_HOPS` (positive integer, e.g. `1` once verified via the Super Admin `X-Forwarded-For` hop count shown at the bottom of `/admin`). Leave unset until verified on the live host.
+- **Pixxi CRM (D-59, D-64):** `PIXXI_API_TOKEN`, `PIXXI_FORM_GENERAL_ID`, plus optional `PIXXI_FORM_LISTING_ID`, `PIXXI_FORM_RENT_ID`, `PIXXI_FORM_SELL_ID`, `PIXXI_WEBHOOK_SECRET`, `PIXXI_SYNC_INTERVAL_MINUTES` (default `15`), `PIXXI_HIDE_STARTER_ON_SYNC` (default `true`).
 
 Do **not** set `SITE_INDEXING=true` on staging. Do **not** set `ALLOW_FRAMING=1` anywhere on the host.
 

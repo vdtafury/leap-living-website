@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
-import { SCHEMA_STATEMENTS } from './schema'
+import { ADDITIVE_COLUMNS, SCHEMA_STATEMENTS } from './schema'
 
 const prismaSchema = fs.readFileSync(
   path.resolve(import.meta.dirname, '../../prisma/schema.prisma'),
@@ -81,6 +81,25 @@ describe('SQLite schema', () => {
     for (const sql of SCHEMA_STATEMENTS) db.exec(sql)
     expect(db.prepare('SELECT COUNT(*) AS n FROM "MediaAsset"').get()).toEqual({ n: 1 })
     expect(db.prepare('SELECT COUNT(*) AS n FROM "Inquiry"').get()).toEqual({ n: 0 })
+    db.close()
+  })
+
+  it('adds nullable additive columns to existing tables without losing rows (D-64)', () => {
+    const db = new Database(':memory:')
+    db.exec(`CREATE TABLE "Property" ("id" TEXT NOT NULL PRIMARY KEY, "title" TEXT NOT NULL)`)
+    db.prepare(`INSERT INTO "Property" (id, title) VALUES ('p1', 'Existing Villa')`).run()
+    for (const { table, column, definition } of ADDITIVE_COLUMNS) {
+      const cols = db.prepare(`PRAGMA table_info("${table}")`).all() as { name: string }[]
+      if (!cols.some((c) => c.name === column)) {
+        db.exec(`ALTER TABLE "${table}" ADD COLUMN "${column}" ${definition}`)
+      }
+    }
+    const after = db.prepare(`PRAGMA table_info("Property")`).all() as { name: string }[]
+    expect(after.some((c) => c.name === 'permitQrUrl')).toBe(true)
+    expect(db.prepare('SELECT title, permitQrUrl FROM "Property" WHERE id = ?').get('p1')).toEqual({
+      title: 'Existing Villa',
+      permitQrUrl: null,
+    })
     db.close()
   })
 })

@@ -18,6 +18,8 @@ const NAV: { group?: string; href: string; label: string; permission: Permission
   { href: '/admin/media', label: 'Images', permission: 'media.view' },
   { group: 'Website', href: '/admin/content/home', label: 'Homepage', permission: 'content.view' },
   { href: '/admin/content/about', label: 'About page', permission: 'content.view' },
+  { href: '/admin/content/privacy', label: 'Privacy Policy', permission: 'content.view' },
+  { href: '/admin/content/terms', label: 'Terms of Use', permission: 'content.view' },
   { href: '/admin/content/settings', label: 'Site settings', permission: 'content.view' },
   { href: '/admin/developers', label: 'Developers', permission: 'developer.manage' },
   {
@@ -68,7 +70,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
             </form>
           </div>
         </aside>
-        <main className="adm-main">{children}</main>
+        <main id="main-content" className="adm-main">{children}</main>
       </div>
     </div>
   )

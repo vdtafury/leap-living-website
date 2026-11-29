@@ -7,6 +7,7 @@ import { ArrowUpRightIcon } from '@/components/ui/icons'
 
 export const metadata: Metadata = {
   title: 'Page Not Found | LEAP LIVING',
+  alternates: { canonical: null },
   robots: { index: false, follow: true },
 }
 
@@ -14,7 +15,7 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <main id="main-content">
         <StatusPage
           code="404"
           eyebrow="Page not found"

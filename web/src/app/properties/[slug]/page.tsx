@@ -23,6 +23,7 @@ import {
   type DealListing,
 } from '@/components/property/detail/property-contact'
 import { ShareButton } from '@/components/property/detail/share-button'
+import { PropertyJsonLd } from '@/components/seo/listing-json-ld'
 import { ResponsiveImg } from '@/components/ui/responsive-img'
 import {
   AreaIcon,
@@ -93,6 +94,8 @@ export default async function PropertyDetailPage({
     statusLabel: property.statusLabel,
     priceLabel: property.priceLabel,
     priceFrequency: property.priceFrequency,
+    permitNumber: property.permitNumber,
+    permitQrUrl: property.permitQrUrl,
   }
 
   const facts: Fact[] = [
@@ -114,6 +117,9 @@ export default async function PropertyDetailPage({
 
   const details: [string, string][] = [
     ['Reference', property.refCode],
+    ...(property.permitNumber
+      ? [['DLD Trakheesi Permit', property.permitNumber] as [string, string]]
+      : []),
     ['Status', property.statusLabel],
     ['Property type', property.propertyType],
     ['Community', property.community],
@@ -134,9 +140,10 @@ export default async function PropertyDetailPage({
 
   return (
     <>
+      <PropertyJsonLd property={property} />
       <SiteHeader />
 
-      <main className="ll-pd">
+      <main id="main-content" className="ll-pd">
         <section className="ll-pd-top">
           <div className="ll-container">
             <div className="ll-pd-head">

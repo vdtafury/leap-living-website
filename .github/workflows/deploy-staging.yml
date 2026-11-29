@@ -116,14 +116,28 @@ jobs:
             exit 1
           }
 
-          # Re-link persistent hero videos stored outside releases (H.264 + optional HEVC)
-          mkdir -p ~/leapliving-app-next/leapliving-app/app/public/videos/hero
-          for v in client-hero-original.mp4 client-hero-hevc.mp4; do
-            if [ -f ~/leapliving-data/"$v" ]; then
-              ln -sf ~/leapliving-data/"$v" \
-                ~/leapliving-app-next/leapliving-app/app/public/videos/hero/"$v"
+          # Automatic pre-deploy SQLite backup (WAL-safe online backup API; keeps the 10 most recent)
+          mkdir -p ~/leapliving-data/backups
+          if [ -f ~/leapliving-data/leapliving.db ]; then
+            BACKUP_TS=$(date -u +%Y%m%dT%H%M%SZ)
+            BACKUP_DEST=~/leapliving-data/backups/leapliving-"$BACKUP_TS".db
+            if command -v sqlite3 >/dev/null 2>&1; then
+              sqlite3 ~/leapliving-data/leapliving.db ".timeout 5000" ".backup '$BACKUP_DEST'"
+            elif command -v python3 >/dev/null 2>&1 && python3 -c 'import sqlite3, sys; assert hasattr(sqlite3.Connection, "backup"); src = sqlite3.connect(sys.argv[1]); dst = sqlite3.connect(sys.argv[2]); src.backup(dst); dst.close(); src.close()' ~/leapliving-data/leapliving.db "$BACKUP_DEST" 2>/dev/null; then
+              true
+            else
+              cp -p ~/leapliving-data/leapliving.db "$BACKUP_DEST"
             fi
-          done
+            ls -1t ~/leapliving-data/backups/leapliving-*.db | tail -n +11 | xargs -r rm -f
+            echo "Backed up leapliving.db -> leapliving-$BACKUP_TS.db"
+          fi
+
+          # Re-link persistent hero video stored outside releases
+          mkdir -p ~/leapliving-app-next/leapliving-app/app/public/videos/hero
+          if [ -f ~/leapliving-data/client-hero-original.mp4 ]; then
+            ln -sf ~/leapliving-data/client-hero-original.mp4 \
+              ~/leapliving-app-next/leapliving-app/app/public/videos/hero/client-hero-original.mp4
+          fi
 
           # Swap ONLY leapliving-app/app so CloudLinux's virtualenv symlink in leapliving-app/ stays intact
           rm -rf ~/leapliving-app/app-prev

@@ -157,8 +157,8 @@
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 18px;
-  margin: 0.55rem 0 0;
+  height: 24px;
+  margin: 0.45rem 0 0;
   background: transparent;
   cursor: pointer;
 }
@@ -399,9 +399,23 @@
   .ll-hmc--home {
     padding: 1.5rem 1.25rem;
   }
+  .ll-hmc--property {
+    padding: 1.1rem;
+  }
+  .ll-hmc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .ll-hmc-fields {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.35rem;
+  }
+  .ll-hmc-field-top {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
+  .ll-hmc-summary {
+    min-width: 0;
+    padding: 1.25rem 1.1rem;
   }
 }
 
@@ -411,4 +425,48 @@
   .ll-hmc-range::-webkit-slider-thumb {
     transition: none;
   }
+}
+
+/* ---------- Legal document pages (/privacy, /terms — D-64) ---------- */
+.ll-legal-updated {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--body-text);
+}
+
+.ll-legal-section {
+  padding-top: 2.5rem;
+  padding-bottom: 4.5rem;
+}
+
+.ll-legal-prose {
+  max-width: 760px;
+  color: var(--body-text);
+  font-size: 0.98rem;
+  line-height: 1.75;
+}
+
+.ll-legal-prose h2 {
+  margin-top: 2rem;
+  margin-bottom: 0.65rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.ll-legal-prose h2:first-child {
+  margin-top: 0;
+}
+
+.ll-legal-prose p {
+  margin-bottom: 1.05rem;
+  white-space: pre-line;
+}
+
+.ll-legal-empty {
+  padding: 1.25rem 1.5rem;
+  border-radius: 12px;
+  border: 1px dashed var(--border-subtle);
+  background: var(--surface-tint);
+  color: var(--heading);
 }

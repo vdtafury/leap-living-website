@@ -54,6 +54,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <a href="#main-content" className="ll-skip-link">
+          Skip to main content
+        </a>
         <PageTransitions />
         {/* Keyed on the session: signing in or out starts from the server's saved list. */}
         <AccountProvider

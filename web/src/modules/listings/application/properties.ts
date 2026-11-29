@@ -83,13 +83,14 @@ async function uniqueProblem(slug: string, reference: string, exceptId?: string)
 }
 
 function toData(input: ReturnType<typeof propertyInputSchema.parse>) {
-  const { highlights, images, permitNumber, slug, ...rest } = input
+  const { highlights, images, permitNumber, permitQrUrl, slug, ...rest } = input
   return {
     ...rest,
     slug: slug || slugify(input.title),
     highlights: JSON.stringify(highlights),
     images: JSON.stringify(images),
     permitNumber: permitNumber || null,
+    permitQrUrl: permitQrUrl || null,
   }
 }
 

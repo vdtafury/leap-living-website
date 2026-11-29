@@ -1,9 +1,12 @@
 import {
   DEFAULT_ABOUT,
   DEFAULT_HOME,
+  DEFAULT_PRIVACY,
   DEFAULT_SETTINGS,
+  DEFAULT_TERMS,
   type AboutContent,
   type HomeContent,
+  type LegalContent,
   type SiteSettings,
 } from '@/data/content-defaults'
 import { documentSchema, type Fields, type SectionDef } from './fields'
@@ -277,6 +280,13 @@ export const SETTINGS_SECTIONS: Record<keyof SiteSettings, SectionDef> = {
       addressStreet: { kind: 'text', label: 'Street (structured data)', max: 120 },
       addressLocality: { kind: 'text', label: 'Locality (structured data)', max: 80 },
       region: { kind: 'text', label: 'City and country line', max: 60 },
+      orn: {
+        kind: 'text',
+        label: 'RERA ORN (company registration number)',
+        max: 30,
+        optional: true,
+        help: 'Shown in the footer once filled. Required before public launch in Dubai.',
+      },
     },
   },
   social: {
@@ -324,22 +334,88 @@ export const SETTINGS_SECTIONS: Record<keyof SiteSettings, SectionDef> = {
   },
 }
 
+export const LEGAL_SECTIONS: Record<keyof LegalContent, SectionDef> = {
+  seo: {
+    label: 'Search engines',
+    fields: {
+      title: { kind: 'text', label: 'Page title', max: 70 },
+      description: { kind: 'textarea', label: 'Description', max: 170 },
+    },
+  },
+  page: {
+    label: 'Legal document',
+    help: 'This page stays hidden (404) until approved text is saved and published. Separate paragraphs with a blank line; prefix a line with "## " for a section heading.',
+    fields: {
+      title: { kind: 'text', label: 'Heading', max: 80 },
+      updatedLabel: {
+        kind: 'text',
+        label: 'Effective / updated line (e.g. Effective 1 January 2026)',
+        max: 80,
+        optional: true,
+      },
+      intro: {
+        kind: 'textarea',
+        label: 'Short introduction',
+        max: 500,
+        optional: true,
+      },
+      body: {
+        kind: 'textarea',
+        label: 'Approved legal text',
+        max: 40000,
+        optional: true,
+        help: 'Required before publishing. Separate paragraphs with a blank line; use "## Heading" for section titles.',
+      },
+    },
+  },
+}
+
 export const DOCUMENTS = {
-  home: { title: 'Homepage', path: '/', sections: HOME_SECTIONS, defaults: DEFAULT_HOME },
-  about: { title: 'About page', path: '/about', sections: ABOUT_SECTIONS, defaults: DEFAULT_ABOUT },
+  home: {
+    title: 'Homepage',
+    path: '/',
+    sections: HOME_SECTIONS,
+    defaults: DEFAULT_HOME,
+    seedPublished: true,
+  },
+  about: {
+    title: 'About page',
+    path: '/about',
+    sections: ABOUT_SECTIONS,
+    defaults: DEFAULT_ABOUT,
+    seedPublished: true,
+  },
   settings: {
     title: 'Site settings',
     path: null,
     sections: SETTINGS_SECTIONS,
     defaults: DEFAULT_SETTINGS,
+    seedPublished: true,
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    path: '/privacy',
+    sections: LEGAL_SECTIONS,
+    defaults: DEFAULT_PRIVACY,
+    seedPublished: false,
+  },
+  terms: {
+    title: 'Terms of Use',
+    path: '/terms',
+    sections: LEGAL_SECTIONS,
+    defaults: DEFAULT_TERMS,
+    seedPublished: false,
   },
 } as const
 
 export type DocumentKey = keyof typeof DOCUMENTS
+export type LegalDocumentKey = 'privacy' | 'terms'
 export interface DocumentTypes {
   home: HomeContent
   about: AboutContent
   settings: SiteSettings
+  privacy: LegalContent
+  terms: LegalContent
 }
 
 export const DOCUMENT_KEYS = Object.keys(DOCUMENTS) as DocumentKey[]
@@ -350,6 +426,8 @@ const SCHEMAS = {
   home: documentSchema(HOME_SECTIONS),
   about: documentSchema(ABOUT_SECTIONS),
   settings: documentSchema(SETTINGS_SECTIONS),
+  privacy: documentSchema(LEGAL_SECTIONS),
+  terms: documentSchema(LEGAL_SECTIONS),
 }
 
 export function parseDocument<K extends DocumentKey>(

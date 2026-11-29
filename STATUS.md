@@ -4,9 +4,26 @@
 
 ## Current phase
 
-**Phases 1 and 2 built AND Staging LIVE on Tasjeel cPanel (`https://staging.leapliving.ae`, 2026-11-24)!** CloudLinux 8 / glibc 2.28 / Node 22.23.5 / Passenger / Next.js 16.4.5 / SQLite (`better-sqlite3` built via `manylinux_2_28`) / Let's Encrypt SSL all verified live, with WordPress in `public_html` completely untouched. Next: link original ~134 MB hero video on staging, verify admin login + media upload live, hold client meeting (CRM integration + content/legal), then tackle P0/P1 launch items.
+**Phases 1 and 2 + two-way Pixxi CRM + Pre-launch Audit Batch 1 & 2 complete; Staging LIVE on Tasjeel cPanel (`https://staging.leapliving.ae`).** CloudLinux 8 / glibc 2.28 / Node 22.23.5 / Passenger / Next.js 16.4.5 / SQLite (`better-sqlite3` built via `manylinux_2_28`) / Let's Encrypt SSL + automated SSH deploy with pre-deploy DB backups are live, with WordPress in `public_html` completely untouched. Next: verify live `X-Forwarded-For` hop count from `/admin` to enable `TRUSTED_PROXY_HOPS` (Batch 3), plug in Pixxi CRM + SMTP credentials once received from the client, fill real content/legal/ORN/Trakheesi/team data, then run final production cut-over checklist.
 
 ## Last updated
+
+2026-11-29 — by: Antigravity. **Audit Batch 1 & Batch 2 implemented (`D-64`):**
+- **Responsive, A11y & SEO polish (Batch 1):**
+  - Fixed mobile overflow (320–375 px) on `/projects` filter bar (`.ll-filter-bar--three`), `/about` buttons, property mortgage calculator, and property sticky dock.
+  - Added skip-to-content link (`#main-content` across all 13 layouts/pages), fixed `.ll-pd-more-all` contrast (`var(--dark-teal)`), added explicit base `h1` size (`2rem`), bumped search labels (`0.72rem`), and raised touch targets (`≥ 24px`) on calculator sliders, breadcrumbs, and property card links.
+  - Added opt-in `TRUSTED_PROXY_HOPS` right-side `X-Forwarded-For` parsing (`request.ts` + tests + `.env.example`) plus a Super Admin hop-count diagnostic line (no IPs logged/shown) at the bottom of `/admin`.
+  - Unified Node version to `22.x` in `web/package.json` and `.github/workflows/ci.yml`; broke circular import between `bootstrap.ts` and `pixxi-crm/workers.ts`; wired `PIXXI_FORM_RENT_ID` and raised Pixxi sync `PAGE_SIZE` to `200`; added `alternates: { canonical: null }` on `not-found.tsx` and `/account/sign-in`.
+- **Compliance readiness, structured data & DB safety (Batch 2):**
+  - Added automatic pre-deploy SQLite backups (`~/leapliving-data/backups/`, last 10 kept) in `.github/workflows/deploy-staging.yml`.
+  - Added DLD Trakheesi Permit + optional Madmoun QR (`Property.permitQrUrl`, first idempotent `PRAGMA table_info` + `ALTER TABLE` upgrade in `ensureSchema()` + `schema.test.ts`), admin image upload field + non-blocking `no permit` badge on published properties, and public display in `PropertyDealCard` + Property Details table.
+  - Added optional Company `RERA ORN` (`company.orn`) in Admin → Site settings (hidden in footer while empty, shown once filled).
+  - Added CMS-managed `/privacy` & `/terms` pages (`seedPublished: false`, publish blocked while body is empty, `404` while unpublished, automatic footer link switch from `/contact?topic=privacy|terms` to `/privacy`/`/terms` once published, draft preview, unit tests in `content.test.ts`).
+  - Added `PropertyJsonLd` & `ProjectJsonLd` (`RealEstateListing`, `Offer`, `BreadcrumbList`) and `lastModified` + published legal routes in `/sitemap.xml`.
+  - Updated `DECISIONS.md` (`D-64`), `docs/deployment/cpanel-staging.md`, `docs/deployment/compatibility-report.md`, and `STATUS.md`.
+- **Verification note:** `node`/`npm` is unavailable locally; `bash -n` and Python static AST/schema/boundary checks passed (0 issues). Full `tsc`, `eslint`, `vitest`, `next build`, `verify.sh`, Playwright, and live staging deployment run via GitHub Actions on push.
+
+### Previous update
 
 2026-11-27 — by: Arena agent. **Contact second section polished + new Marina photo (D-63):** pill-row channels (call | WhatsApp, email), Dubai Marina morning photo with the keyhole mark and the office address on glass, pill fields (shared `.ll-pill-fields`), equal cards. tsc, lint, vitest 170/170, build, verify.sh 106/106, Playwright: all sell/contact specs pass; `carousel.spec.ts` fails in this sandbox on the base code too (environmental, CI is the reference).
 
@@ -160,50 +177,38 @@
 
 ## State of the repository
 
-- **Repository:** `https://github.com/vdtafury/leap-living-website`. It is **public**, so never commit `.env`, databases, uploads or the original hero video. Working branch `feat/multi-page-platform`; the Next.js app lives in `web/`.
+- **Repository:** `https://github.com/vdtafury/leap-living-website`. It is **public**, so never commit `.env`, databases, uploads or the hero video. Working branch `feat/multi-page-platform`; the Next.js app lives in `web/`.
 - **Pages (`web/src/app/`):**
   - `/`, `/buy`, `/rent`, `/properties/[slug]`;
   - `/projects`, `/projects/[slug]`;
-  - `/sell`, `/about`, `/contact` (`/mortgage` → 308 to `/#mortgage-calculator`);
-  - `/admin/**`: the admin panel (below);
-  - a branded 404 (`not-found.tsx`) and error page (`error.tsx`);
+  - `/sell`, `/about` (with Meet the Team once populated), `/contact` (`/mortgage` → 308 to `/#mortgage-calculator`);
+  - `/privacy`, `/terms` (CMS-managed, return 404 until published with approved legal text);
+  - `/account/**` (website accounts, saved listings, requests, reviews) and `/account/sign-in` (shared visitor + team sign-in, D-41);
+  - `/admin/**`: the admin panel;
+  - branded 404 (`not-found.tsx`) and error page (`error.tsx`);
   - `robots.txt`, `sitemap.xml`.
-- **Homepage order:**
-  1. header
-  2. full-screen hero (client video, Buy/Rent search)
-  3. developer strip (from the Developers module, in its order; flat teal tint plus keyhole watermark, no photo, D-39)
-  4. stats (tint, teal icons)
-  5. featured properties carousel
-  6. advisory bento (tint)
-  7. projects
-  8. Owner & Buyer card: owners + valuation | buyers + mortgage calculator (tint)
-  9. client reviews (man / woman avatars)
-  10. footer (light tint)
-- **Company data:** published **Site settings** in the admin (starter values from `web/src/data/site.ts`, taken from https://leapliving.ae/). Header, footer, contact page and JSON-LD read it.
-- **Hero video:** one file, the client's original as delivered.
-  - Path `public/videos/hero/client-hero-original.mp4`, ~150 MB, git-ignored, placed with `scripts/prepare-hero-original.sh`.
-  - No renditions, no trimming (D-24).
-  - The poster is frame 0.
-  - Phones (upright or sideways) keep the poster only; tablets and desktops play the video (`HERO_MOBILE_QUERY`).
-- **Styles:** `web/src/styles/01-…22-*.css` (admin: `web/src/app/admin/admin.css`, `adm-*` classes only), imported in order by `web/src/app/globals.css` (was one 84 KB file). Content width is fluid, 1220 → 1560px (`DESIGN_SYSTEM.md` §6).
-- **Modules (`web/src/modules/<name>/{domain,application,infrastructure}` + `index.ts`):** authorization, users (auth, sessions, user admin), audit-logs, listings (properties + projects), media, developers, content (registry + documents + revisions), inquiries (forms + outbox + mailer), reporting (dashboard). Other code imports a module only through its `index.ts` (`src/server/bootstrap.ts` is the one exception, for the first-run seed).
+- **Homepage order (D-52):**
+  1. header (`List Your Property` + `Free Valuation`)
+  2. full-screen hero (`100svh`, cinema 1080p30 H.264 video `57.4 MB`, Buy/Rent search)
+  3. developer strip (28 developers from Developers module; flat teal tint + keyhole watermark, D-39)
+  4. featured properties carousel (D-46/D-47/D-50)
+  5. services (heading block + 4 editorial cards, D-48/D-52)
+  6. projects (expanding photo panels, D-45)
+  7. Owner & Buyer card: mortgage calculator + valuation band (D-51)
+  8. client reviews wall with stars (D-44/D-49)
+  9. footer (light tint, optional RERA ORN, smart legal links)
+- **Company data:** published **Site settings** in the admin (starter values from `web/src/data/site.ts`). Header, footer, contact page and JSON-LD read it.
+- **Hero video:** cinema-grade 1080p @ 30 fps H.264 High (`public/videos/hero/client-hero-original.mp4`, `57.4 MB`, `6.5 Mbps`, `faststart`, git-ignored, D-53). Poster is exact sRGB frame 0.
+- **Styles:** `web/src/styles/01-…33-*.css` + route bundles `styles/home/index.css` & `styles/account/index.css` (D-49) + `app/admin/admin.css`.
+- **Modules (`web/src/modules/<name>/{domain,application,infrastructure}` + `index.ts`):** 12 modules — `authorization`, `users`, `customers`, `audit-logs`, `listings`, `media`, `developers`, `content`, `inquiries`, `reviews`, `reporting`, `pixxi-crm`. Other code imports a module only through its `index.ts`.
 - **Server (`web/src/server/`):**
-  - SQLite via Prisma + better-sqlite3; 15 models. Tables are created on the first request (`schema.ts`, additive only); a test checks them against `prisma/schema.prisma`.
-  - `bootstrap.ts`: schema → roles/permissions sync → first Super Admin → one-time starter import → outbox worker.
-  - `auth/`: Argon2id passwords, session tokens, CSRF + same-site check (D-35), `requireActor`/`requireMutation`, `guardApi` for route handlers.
-- **Admin (`/admin`):** dashboard; properties and projects (draft / publish / unpublish / archive / delete, images with order, cover and alt text); images; homepage, about page, site settings (draft → preview → publish, revisions); developers (logo upload, order); form requests (status, filters, CSV); email queue (retry); users (create, role, reset password, deactivate); audit log. Times shown in Dubai time.
-- **APIs:**
-  - `POST /api/inquiries`: public form endpoint (validation, honeypot, same-origin, 16 KB cap, 5 saved per IP per 10 min). Saves the request and queues its email in one transaction.
-  - `GET /api/inquiries[?format=csv]`: signed in with `inquiry.export`.
-  - `POST /api/upload`: signed in with `media.upload`, same-site + `x-csrf-token`. Re-encodes to WebP (1600 + 800 px).
-  - `GET /api/health`: `{status, db}`; error details go to the server log only.
-- **Environment variables** (`web/.env.example`): `DATABASE_URL`, `STORAGE_DIR`; `ADMIN_USER`, `ADMIN_PASSWORD` (first Super Admin only); `SEED_STARTER_CONTENT`; `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `MAIL_TO`; `IP_HASH_SECRET`; `SITE_URL`, `SITE_INDEXING`; `ALLOW_FRAMING` (preview only).
-- **Checks (from `web/`):**
-  1. `rm -rf .next/types && npx tsc --noEmit -p .`
-  2. `npm run lint` (0 errors; 3 old `<img>` warnings)
-  3. `npx vitest run` (19 files, 102 tests)
-  4. `ALLOW_FRAMING=1 npx next build` (`npm run build` runs `prisma generate` first)
-  5. `BASE=http://localhost:3000 bash scripts/verify.sh` against `next start` (80 checks; signed-in behaviour is covered by vitest)
+  - SQLite via Prisma + `better-sqlite3`; **24 models** (`schema.ts` checked against `prisma/schema.prisma` by `schema.test.ts`; additive `PRAGMA table_info` column check for `Property.permitQrUrl` per `D-64`).
+  - `bootstrap.ts`: schema → roles/permissions sync → first Super Admin → one-time starter import → outbox + Pixxi workers.
+  - `auth/`: Argon2id passwords, DB session tokens, CSRF + same-site check (D-35), `requireActor`/`requireMutation`, `guardApi`.
+- **Admin (`/admin`):** dashboard (plus Super Admin `X-Forwarded-For` hop count), properties (incl. Trakheesi permit & Madmoun QR) and projects, images, homepage / about (incl. Meet the Team) / privacy / terms / site settings (incl. RERA ORN) with draft → preview → publish & revisions, developers, form requests (status, filters, CSV), website accounts, client reviews moderation, email queue, Pixxi CRM sync & lead outbox, users, audit log.
+- **APIs:** `POST/GET /api/inquiries`, `POST /api/upload`, `POST /api/webhooks/pixxi`, `GET /api/health`.
+- **Environment variables** (`web/.env.example`): `DATABASE_URL`, `STORAGE_DIR`, `ADMIN_USER`, `ADMIN_PASSWORD`, `SEED_STARTER_CONTENT`, `SMTP_*`, `MAIL_FROM`, `MAIL_TO`, `IP_HASH_SECRET`, `TRUSTED_PROXY_HOPS`, `SITE_URL`, `SITE_INDEXING`, `PIXXI_*`, `ALLOW_FRAMING` (preview only).
+- **CI & Staging Auto-Deploy:** `.github/workflows/ci.yml` (Node 22, lint, tsc, vitest, build, `verify.sh`, Playwright) and `.github/workflows/deploy-staging.yml` (Node 22, `manylinux_2_28` bundle, pre-deploy DB backup, SSH swap + health check + auto-rollback).
 
 ## Done
 
@@ -242,16 +247,16 @@ The full question list for the meeting is in `docs/business/meeting-questions.md
 
 ## Next (in order)
 
-1. Push the updated packaging workflow and run GitHub Actions → **Package cPanel bundle** (`staging.leapliving.ae`, `site_indexing=false`, `node_version=22`), then deploy to `staging.leapliving.ae` per `docs/deployment/cpanel-staging.md`.
-2. Client meeting: get answers to `docs/business/meeting-questions.md`.
-3. SMTP details for the form emails (O-19) → set the `SMTP_*`, `MAIL_FROM`, `MAIL_TO` env vars; queued emails then send by themselves.
-4. Phase 3 (CRM workflows) and P0/P1 launch items (`docs/reviews/2026-11-enterprise-suggestions.md`) after staging verification and meeting answers.
-5. Production cut-over, only with written approval: `SITE_URL=https://leapliving.ae` and `SITE_INDEXING=true`.
+1. Push Batch 1 & 2 to `feat/multi-page-platform` so GitHub Actions `CI` and `Deploy to Staging` verify and deploy to `https://staging.leapliving.ae` (taking an automatic pre-deploy backup of `leapliving.db`).
+2. Read the live `X-Forwarded-For` hop count from `/admin` on staging, set `TRUSTED_PROXY_HOPS` in cPanel Node.js App → Restart, and run Batch 3 live staging checks (backup/restore drill, live image upload/read-back, LVE RAM/EP limits).
+3. Plug in Pixxi CRM (`PIXXI_API_TOKEN`, `PIXXI_FORM_*`) and SMTP (`SMTP_*`, `MAIL_FROM`, `MAIL_TO`) once credentials arrive from the client, then run first live Pixxi sync + lead test.
+4. Populate real pre-launch data in Admin: company RERA ORN, approved Privacy Policy & Terms of Use text (publish), Trakheesi permits + Madmoun QRs on properties, Meet the Team photos/bios, real reviews.
+5. Production cut-over, only with explicit written approval: `SITE_URL=https://leapliving.ae` and `SITE_INDEXING=true` after Backuply backup of WordPress.
 
 ## Blocked / waiting
 
-- **Hosting:** host OS (`CloudLinux 8`) and `glibc 2.28` verified (2026-11-24). Pending first live staging deploy on `staging.leapliving.ae` to verify Passenger startup, `sharp`/`argon2` runtime, persistent storage, and `X-Forwarded-For` header order.
-- **Content/legal:** O-05 stats, O-06 developer logo permissions, O-08 legal pages, O-19 SMTP / CRM.
+- **Client deliverables:** Pixxi CRM API token & Form IDs (`PIXXI_*`), SMTP credentials (O-19), Company RERA ORN, approved Privacy Policy & Terms of Use copy (O-08), Meet the Team photos & bios (D-57), developer logo permissions (O-06), Trakheesi permit numbers / Madmoun QRs.
+- **Host live checks (Batch 3):** LVE RAM/EP limits, `X-Forwarded-For` hop count → `TRUSTED_PROXY_HOPS`, live `sharp` upload/read-back, and DB restore drill on `staging.leapliving.ae`.
 
 ## Session log
 

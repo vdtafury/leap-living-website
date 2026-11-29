@@ -66,6 +66,7 @@ export interface ProjectRow {
   keyFacts: string
   amenities: string
   images: string
+  updatedAt?: Date
 }
 
 export function toProjectItem(row: ProjectRow): ProjectItem {
@@ -89,6 +90,7 @@ export function toProjectItem(row: ProjectRow): ProjectItem {
     overview: row.overview,
     keyFacts: parseJsonArray<{ label: string; value: string }>(row.keyFacts),
     amenities: parseJsonArray<string>(row.amenities),
+    ...(row.updatedAt ? { updatedAt: row.updatedAt.toISOString() } : {}),
   }
 }
 

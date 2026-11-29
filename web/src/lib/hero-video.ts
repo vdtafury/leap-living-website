@@ -23,8 +23,8 @@ export const HERO_MIN_DOWNLINK_MBPS = 1.5
 const DOWNLINK_NOISE = 0.1
 
 /**
- * Phones stay on the frame-0 poster (84 KB WebP) instead of the ~150 MB video, to save data
- * and battery (owner, 2026-11-17). A phone is a narrow screen (portrait), or a touch screen
+ * Phones stay on the frame-0 poster (84 KB WebP) instead of the ~57 MB video, to save data
+ * and battery (owner, 2026-11-17; D-53). A phone is a narrow screen (portrait), or a touch screen
  * that is short (the same phone turned sideways: 844x390, 932x430). Tablets (768x1024,
  * 1024x768) and desktops still play the video.
  */

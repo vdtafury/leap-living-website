@@ -4,7 +4,14 @@ import { ensureReady } from '@/server/bootstrap'
 import { recordAudit } from '@/modules/audit-logs'
 import { authorize, type Actor } from '@/modules/authorization'
 import { withDefaults } from '../domain/fields'
-import { DOCUMENTS, parseDocument, type DocumentKey, type DocumentTypes } from '../domain/registry'
+import {
+  DOCUMENTS,
+  parseDocument,
+  type DocumentKey,
+  type DocumentTypes,
+  type LegalDocumentKey,
+} from '../domain/registry'
+import type { LegalContent } from '@/data/content-defaults'
 import { upgradeSavedContent } from '../domain/upgrades'
 
 type Result = { ok: true } | { ok: false; error: string }
@@ -38,6 +45,24 @@ export async function getPublishedContent<K extends DocumentKey>(
   key: K,
 ): Promise<DocumentTypes[K]> {
   return (await readPublished(key)) as DocumentTypes[K]
+}
+
+const readPublishedLegal = cache(async (key: LegalDocumentKey): Promise<LegalContent | null> => {
+  await ensureReady()
+  const row = await prisma.contentDocument.findUnique({ where: { key } })
+  const parsed = decode(key, row?.published)
+  if (!parsed || !parsed.page.body.trim()) return null
+  return parsed
+})
+
+/**
+ * Published legal document, or null when unpublished or empty (D-64).
+ * Never returns drafts and never falls back to built-in defaults.
+ */
+export async function getPublishedLegalDocument(
+  key: LegalDocumentKey,
+): Promise<LegalContent | null> {
+  return readPublishedLegal(key)
 }
 
 export async function getContentForEditing<K extends DocumentKey>(actor: Actor, key: K) {
@@ -94,6 +119,12 @@ export async function publishContent(actor: Actor, key: DocumentKey): Promise<Re
     }
     const parsed = parseDocument(key, withDefaults(DOCUMENTS[key].defaults, value))
     if (!parsed.ok) return parsed
+    if (
+      (key === 'privacy' || key === 'terms') &&
+      !(parsed.data as LegalContent).page.body.trim()
+    ) {
+      return { ok: false as const, error: 'Enter the approved legal text before publishing.' }
+    }
     const json = JSON.stringify(parsed.data)
     await tx.contentDocument.update({
       where: { key },

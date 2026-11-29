@@ -7,6 +7,7 @@ import { SiteHeader } from '@/components/layout/site-header'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { ConsultationForm } from '@/components/forms/consultation-form'
 import { ImageGallery } from '@/components/ui/image-gallery'
+import { ProjectJsonLd } from '@/components/seo/listing-json-ld'
 import { CheckIcon, ChevronRightIcon, MapPinIcon } from '@/components/ui/icons'
 import { getPublishedProject } from '@/modules/listings'
 
@@ -36,9 +37,10 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   return (
     <>
+      <ProjectJsonLd project={project} />
       <SiteHeader />
 
-      <main>
+      <main id="main-content">
         <section className="ll-page-hero" style={{ paddingBottom: '2.25rem' }}>
           <div className="ll-container">
             <div className="ll-breadcrumbs">

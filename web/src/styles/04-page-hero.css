@@ -49,6 +49,12 @@
   margin-bottom: 1.1rem;
 }
 
+.ll-breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 .ll-breadcrumbs a:hover {
   color: var(--white);
 }

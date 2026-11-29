@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { requireActor } from '@/server/auth/current'
 import { HomeView } from '@/components/home/home-view'
 import { AboutView } from '@/components/about/about-view'
+import { LegalPageView } from '@/components/legal/legal-page-view'
 import { HERO_VIDEO_SRC } from '@/lib/hero-video'
 import { getDraftContent } from '@/modules/content'
 import { listVisibleDevelopers } from '@/modules/developers'
@@ -73,6 +74,15 @@ export default async function PreviewPage({ params }: { params: Promise<{ key: s
     return (
       <>
         <AboutView content={content} developers={developers} />
+        {banner}
+      </>
+    )
+  }
+  if (key === 'privacy' || key === 'terms') {
+    const content = await getDraftContent(actor, key)
+    return (
+      <>
+        <LegalPageView content={content} />
         {banner}
       </>
     )
