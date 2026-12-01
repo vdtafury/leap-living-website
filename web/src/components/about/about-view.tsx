@@ -1,12 +1,12 @@
 import Link from 'next/link'
-import { getResponsiveImage, ResponsiveImg } from '@/components/ui/responsive-img'
+import { ResponsiveImg } from '@/components/ui/responsive-img'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SiteFooter } from '@/components/layout/site-footer'
-import { ArrowUpRightIcon, ChevronRightIcon } from '@/components/ui/icons'
+import { ChevronRightIcon } from '@/components/ui/icons'
 import type { DeveloperBrand } from '@/data/catalog'
 import type { AboutContent } from '@/data/content-defaults'
 import { DeveloperShowcase } from '@/components/home/developer-showcase'
-import { mediaPhotoSources } from '@/lib/team'
+import { leadershipMember } from '@/lib/team'
 import { TeamSection } from './team-section'
 
 /** About page markup: published content (app/about/page.tsx) or the draft (admin preview). */
@@ -70,111 +70,19 @@ export function AboutView({
           </div>
         </section>
 
-        {/* Meet the Team (D-66, D-67): one section in three tiers. The CEO (Leadership content)
-            is the first row, then the Management Team, then the Sales Team. */}
+        {/* Meet the Team (D-66, D-67): one section in three tiers, everyone on the same
+            portrait card. The CEO (Leadership content) is alone on the first row, then the
+            Management Team, then the Sales Team. */}
         <TeamSection
           title={team.title}
           intro={team.intro}
-          members={team.members}
-          lead={
-            <div className="ll-leadership-panel">
-              {leadership.photo ? (
-                <div className="ll-leadership-portrait">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    {...(mediaPhotoSources(leadership.photo) ??
-                      getResponsiveImage(leadership.photo))}
-                    sizes="(max-width: 900px) 100vw, 320px"
-                    alt={`${leadership.name}, ${leadership.role}`}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="ll-leadership-portrait-caption">
-                    <div className="ll-leadership-portrait-name">{leadership.name}</div>
-                    <div className="ll-leadership-portrait-role">{leadership.role}</div>
-                    {leadership.badge && (
-                      <div className="ll-leadership-portrait-badge">{leadership.badge}</div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="ll-leadership-emblem">
-                  {/* Plain <img> on purpose: static logo, and next/image needs sharp at runtime (cPanel host). */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/brand/logo-horizontal-white.png"
-                    alt="LEAP LIVING"
-                    width={118}
-                    height={34}
-                    loading="lazy"
-                    decoding="async"
-                    style={{ height: '34px', width: 'auto', alignSelf: 'flex-start' }}
-                  />
-                  <div>
-                    <div
-                      style={{
-                        fontSize: '0.68rem',
-                        letterSpacing: '0.15em',
-                        textTransform: 'uppercase',
-                        color: 'var(--brand-teal-25)',
-                        marginBottom: '0.4rem',
-                      }}
-                    >
-                      Executive Profile
-                    </div>
-                    <div
-                      className="ll-serif-title"
-                      style={{ color: 'var(--white)', fontSize: '1.4rem', lineHeight: 1.3 }}
-                    >
-                      {leadership.name}
-                    </div>
-                    <div
-                      style={{
-                        color: 'var(--brand-teal-50)',
-                        fontSize: '0.82rem',
-                        marginTop: '0.25rem',
-                      }}
-                    >
-                      {leadership.role}
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      borderTop: '1px solid rgba(255,255,255,0.18)',
-                      paddingTop: '0.85rem',
-                      fontSize: '0.75rem',
-                      color: 'var(--brand-teal-25)',
-                    }}
-                  >
-                    {leadership.badge}
-                  </div>
-                </div>
-              )}
-
-              <div>
-                <div className="ll-leadership-meta">
-                  <h4 className="ll-leadership-name">{leadership.name}</h4>
-                  <span className="ll-leadership-title">{leadership.shortRole}</span>
-                </div>
-                {leadership.paragraphs.map((paragraph, index) => (
-                  <p
-                    key={index}
-                    style={{
-                      fontSize: '0.94rem',
-                      lineHeight: 1.75,
-                      marginBottom: index === leadership.paragraphs.length - 1 ? '1.5rem' : '1rem',
-                    }}
-                  >
-                    {paragraph}
-                  </p>
-                ))}
-                <Link href={leadership.ctaHref} className="ll-btn ll-btn-primary">
-                  <span>{leadership.ctaLabel}</span>
-                  <ArrowUpRightIcon size={15} />
-                </Link>
-              </div>
-            </div>
+          ceo={leadership.name ? leadershipMember(leadership) : null}
+          ceoLink={
+            leadership.ctaLabel && leadership.ctaHref
+              ? { label: leadership.ctaLabel, href: leadership.ctaHref }
+              : undefined
           }
+          members={team.members}
         />
 
         {/* Full 9 Core Advisory Services including Consultancy */}

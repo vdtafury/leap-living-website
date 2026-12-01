@@ -8,7 +8,7 @@
 
 ## Last updated
 
-2026-12-01 — by: Arena agent. **Meet the Team, one tiered section (`D-67`):** the CEO panel moved into `#team` as row 1 (no separate `#leadership` section), then Management, then Sales; the 3D flip cards are replaced by expanding portraits (desktop: the portrait under the mouse widens and shows a glass card with Experience, Languages, BRN, Read bio, links; phones: 2 columns, a tap opens the portrait across the row). `upgradeAbout` replaced by the one-time `seedTeamDefaults` (an editor can now empty the team). Admin help text updated. Checks: tsc, eslint, vitest 187/187, `next build`, `verify.sh` 106/0, Playwright 35 passed / 3 skipped (two clean runs). Open: the 3rd Management person, team photos/details from the client's Drive.
+2026-12-01 — by: Arena agent. **Meet the Team, one tiered section (`D-67`):** one section, and everyone (Mohab included) on the same portrait card: Mohab alone on row 1 (from Admin → About → Leadership, now with optional languages / BRN / email / LinkedIn; while he has no photo, his initials show), then Management, then Sales; the old CEO panel and its CSS are removed; the 3D flip cards are replaced by expanding portraits (desktop: the portrait under the mouse widens and shows a glass card with Experience, Languages, BRN, Read bio, links; phones: 2 columns, a tap opens the portrait across the row). `upgradeAbout` replaced by the one-time `seedTeamDefaults` (an editor can now empty the team). Admin help text updated. Checks: tsc, eslint, vitest 188/188, `next build`, `verify.sh` 106/0, Playwright 35 passed / 3 skipped (two clean runs). Open: the 3rd Management person, team photos/details from the client's Drive.
 
 ### Previous update
 

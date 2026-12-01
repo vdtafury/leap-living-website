@@ -3,6 +3,7 @@ import {
   bioParagraphs,
   chunkRows,
   groupTeamMembers,
+  leadershipMember,
   hasMemberDetails,
   initials,
   mediaPhotoSources,
@@ -83,5 +84,28 @@ describe('team helpers (D-57, D-66)', () => {
     expect(hasMemberDetails({ languages: 'English' })).toBe(true)
     expect(hasMemberDetails({ experience: '8+ years' })).toBe(true)
     expect(hasMemberDetails({ email: 'a@b.ae' })).toBe(true)
+  })
+  it('turns the CEO (Leadership content) into a team card (D-67)', () => {
+    const card = leadershipMember({
+      name: 'Mohab Samak',
+      role: 'Chief Executive Officer',
+      badge: '21+ Years',
+      photo: '',
+      paragraphs: [' First. ', '', 'Second.'],
+    })
+    expect(card).toEqual({
+      group: 'leadership',
+      name: 'Mohab Samak',
+      role: 'Chief Executive Officer',
+      photo: '',
+      experience: '21+ Years',
+      languages: '',
+      bio: 'First.\nSecond.',
+      brn: '',
+      email: '',
+      linkedin: '',
+    })
+    expect(bioParagraphs(card.bio)).toEqual(['First.', 'Second.'])
+    expect(hasMemberDetails(card)).toBe(true)
   })
 })

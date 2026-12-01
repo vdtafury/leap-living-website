@@ -9,8 +9,15 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react'
+import Link from 'next/link'
 import { getResponsiveImage } from '@/components/ui/responsive-img'
-import { ArrowRightIcon, CloseIcon, LinkedInIcon, MailIcon } from '@/components/ui/icons'
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  CloseIcon,
+  LinkedInIcon,
+  MailIcon,
+} from '@/components/ui/icons'
 import type { TeamMember } from '@/data/content-defaults'
 import { TEAM_ANCHOR } from '@/lib/anchors'
 import {
@@ -99,6 +106,7 @@ function CrewCard({
   onToggle,
   onClose,
   onOpenBio,
+  link,
 }: {
   member: TeamMember
   domId: string
@@ -110,9 +118,11 @@ function CrewCard({
   onToggle: (mouse: boolean) => void
   onClose: () => void
   onOpenBio: () => void
+  /** Extra link on the open card (the CEO's consultation button). */
+  link?: TeamLink
 }) {
   const langs = parseLanguages(member.languages)
-  const rich = hasMemberDetails(member)
+  const rich = hasMemberDetails(member) || Boolean(link)
   const cardRef = useRef<HTMLLIElement>(null)
   const pointerType = useRef('')
   /** Set while Escape hands focus back to the toggle, so that focus does not reopen it. */
@@ -222,7 +232,7 @@ function CrewCard({
                 )}
               </dl>
             )}
-            {(member.brn || member.bio || member.email || member.linkedin) && (
+            {(member.brn || member.bio || member.email || member.linkedin || link) && (
               <div className="ll-crew-actions">
                 {member.brn && (
                   <span className="ll-crew-brn tabular-nums">
@@ -242,6 +252,12 @@ function CrewCard({
                   </button>
                 )}
                 <ContactLinks member={member} inverted />
+                {link && (
+                  <Link href={link.href} className="ll-crew-link">
+                    <span>{link.label}</span>
+                    <ArrowUpRightIcon size={14} />
+                  </Link>
+                )}
               </div>
             )}
           </div>
@@ -250,6 +266,8 @@ function CrewCard({
     </li>
   )
 }
+
+type TeamLink = { label: string; href: string }
 
 function TierLabel({ children }: { children: ReactNode }) {
   return (
@@ -261,22 +279,27 @@ function TierLabel({ children }: { children: ReactNode }) {
 
 /**
  * About → Meet the Team (D-57, D-66, D-67). One section in three tiers, as the client asked:
- * 1. Leadership: the CEO alone (the About page's Leadership content, passed in as `lead`)
+ * 1. Leadership: the CEO alone (the About page's Leadership content, as `ceo`)
  * 2. Management Team
  * 3. Sales Team (any number; rows of up to four, balanced)
- * Management and Sales share the "crew" rows: tall portraits side by side; the one under the
- * pointer widens and reveals its details. Phones: a two-column grid; a tap widens the
- * portrait across the row with the details beside it.
+ * Every tier uses the same portrait card: tall portraits side by side; the one under the
+ * pointer widens and reveals its details (a portrait alone on its row widens from the
+ * centre). Phones: a two-column grid; a tap widens the portrait across the row with the
+ * details beside it.
  */
 export function TeamSection({
   title,
   intro,
-  lead,
+  ceo,
+  ceoLink,
   members,
 }: {
   title: string
   intro: string
-  lead: ReactNode
+  /** Row 1: the CEO, on the same card as the team. */
+  ceo: TeamMember | null
+  /** "Request an Executive Consultation" on the CEO's open card and profile. */
+  ceoLink?: TeamLink
   members: TeamMember[]
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -300,7 +323,7 @@ export function TeamSection({
   }
   const closeBio = () => dialogRef.current?.close()
 
-  const crew = (tier: 'management' | 'sales', people: TeamMember[]) => {
+  const crew = (tier: 'leadership' | 'management' | 'sales', people: TeamMember[]) => {
     let offset = 0
     return (
       <div className="ll-crew">
@@ -313,6 +336,7 @@ export function TeamSection({
               key={rowIndex}
               className="ll-crew-row"
               data-has-open={rowHasOpen}
+              data-solo={row.length === 1}
               style={{ '--ll-crew-cols': row.length } as CSSProperties}
               onPointerLeave={(event) => {
                 if (rowHasOpen && isMouse(event.pointerType)) setOpenKey(null)
@@ -333,6 +357,7 @@ export function TeamSection({
                     }
                     onClose={() => setOpenKey((current) => (current === key ? null : current))}
                     onOpenBio={() => openBio(member, `ll-crew-${key}`)}
+                    link={tier === 'leadership' ? ceoLink : undefined}
                   />
                 )
               })}
@@ -355,10 +380,12 @@ export function TeamSection({
           {intro && <p className="ll-section-lead">{intro}</p>}
         </div>
 
-        <div className="ll-team-tier" data-tier="leadership" id="leadership">
-          <TierLabel>Leadership</TierLabel>
-          {lead}
-        </div>
+        {ceo && (
+          <div className="ll-team-tier" data-tier="leadership" id="leadership">
+            <TierLabel>Leadership</TierLabel>
+            {crew('leadership', [ceo])}
+          </div>
+        )}
 
         {management.length > 0 && (
           <div className="ll-team-tier" data-tier="management">
@@ -438,6 +465,12 @@ export function TeamSection({
                 ))}
               </div>
               <ContactLinks member={active} large />
+              {active === ceo && ceoLink && (
+                <Link href={ceoLink.href} className="ll-btn ll-btn-primary ll-team-profile-cta">
+                  <span>{ceoLink.label}</span>
+                  <ArrowUpRightIcon size={15} />
+                </Link>
+              )}
             </div>
           </div>
         )}

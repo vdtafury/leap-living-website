@@ -1,4 +1,4 @@
-import type { TeamGroup } from '@/data/content-defaults'
+import type { TeamGroup, TeamMember } from '@/data/content-defaults'
 
 /** Pure helpers for the About page's Meet the Team section (D-57, D-66). */
 
@@ -79,6 +79,39 @@ export function chunkRows<T>(items: readonly T[], max: number): T[][] {
     start += size
   }
   return out
+}
+
+/**
+ * The About page's Leadership content (the CEO) as a team member, so row 1 uses the same
+ * portrait card as everyone else (D-67): the badge line is the experience, the paragraphs
+ * are the bio.
+ */
+export function leadershipMember(lead: {
+  name: string
+  role: string
+  badge?: string
+  photo?: string
+  paragraphs?: string[]
+  languages?: string
+  brn?: string
+  email?: string
+  linkedin?: string
+}): TeamMember {
+  return {
+    group: 'leadership',
+    name: lead.name,
+    role: lead.role,
+    photo: lead.photo ?? '',
+    experience: lead.badge ?? '',
+    languages: lead.languages ?? '',
+    bio: (lead.paragraphs ?? [])
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .join('\n'),
+    brn: lead.brn ?? '',
+    email: lead.email ?? '',
+    linkedin: lead.linkedin ?? '',
+  }
 }
 
 /** Whether a card has anything to reveal on hover / tap (experience, languages, BRN, bio, links). */
