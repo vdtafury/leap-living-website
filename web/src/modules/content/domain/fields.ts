@@ -60,7 +60,7 @@ function fieldSchema(field: Field): z.ZodType {
         .string()
         .trim()
         .max(field.max, `${field.label}: at most ${field.max} characters.`)
-      return field.optional ? base : base.min(1, `${field.label} is required.`)
+      return field.optional ? base.default('') : base.min(1, `${field.label} is required.`)
     }
     case 'href':
       return z
@@ -90,7 +90,7 @@ function fieldSchema(field: Field): z.ZodType {
           (url) => !url.includes('..') && !url.includes('//'),
           `${field.label}: invalid path.`,
         )
-      return field.optional ? z.union([z.literal(''), image]) : image
+      return field.optional ? z.union([z.literal(''), image]).default('') : image
     }
     case 'number':
       return z.coerce

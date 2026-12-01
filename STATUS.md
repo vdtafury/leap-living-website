@@ -8,6 +8,17 @@
 
 ## Last updated
 
+2026-12-01 — by: Antigravity. **Client feedback ready for team photos & copy (`D-66`):**
+- **Sell page (`app/sell/page.tsx`, `e2e/sell.spec.ts`):** changed `"Schedule a Briefing"` heading to **`"Schedule a Call"`**.
+- **About → Leadership (`content-defaults.ts`, `registry.ts`, `about-view.tsx`, `09-leadership-perspectives.css`):** added optional `photo` upload field for Mohab Samak so his portrait renders cleanly in Row 1 (`#leadership`) as soon as uploaded in Admin → About page → Leadership.
+- **About → Meet the Team (`content-defaults.ts`, `registry.ts`, `fields.ts`, `lib/team.ts`, `team-section.tsx`, `31-team.css`, `team.test.ts`, `content.test.ts`, `e2e/team.spec.ts`):**
+  - Added `group` (`management` | `sales` | `leadership`, default `'management'`), `experience`, and `languages` (comma-separated) to each team member in Admin (max 30 members), with `.default('')` on optional text/textarea/image fields for 100% backward compatibility with older saved records.
+  - Public `#team` renders populated tiers in exact order: Executive/CEO (optional centered row) → **Management Team** (centered 3-column desktop row) → **Sales Team** (3D hover/tap flip cards revealing Experience & Languages Spoken pills on a brand-teal back face, plus full profile dialog).
+- **Pixxi CDN hosts (`listings/domain/shared.ts`):** added `cloudinary.com`, `imgix.net`, `r2.dev`, `b-cdn.net` to `TRUSTED_CRM_IMAGE_URL` for frictionless CRM edits.
+- **Verification note:** `node`/`npm` is unavailable locally; static Python/regex/CSS/import checks passed (0 errors). Full `tsc`, `eslint`, `vitest`, `next build`, `verify.sh`, Playwright, and staging deploy run automatically on GitHub Actions.
+
+### Previous update
+
 2026-11-29 — by: Arena agent. **D-64 follow-up fixes (`D-65`):** CI/deploy unblocked (`listings.test.ts` ignores DB timestamps); JSON-LD availability follows the listing status and `datePosted` uses `publishedAt`; permit block only with a permit number (QR alone refused by validation), QR 96 px and opens full size; sticky price shows "AED 14.8M" at ≤360 px; XFF diagnostic Super Admin only; deploy backup uses the SQLite online backup API with `700`/`600` permissions, off-server copy + restore drill documented; additive `ALTER` tolerates a concurrent worker. Checks: tsc, eslint, vitest 179/179, `next build`, `verify.sh` 106/0, Playwright 35 passed / 3 skipped; backup block run against a live WAL database (500/500 rows, `integrity_check` ok, `700`/`600`). Still open: a real restore drill on staging and the off-server backup destination (O-17).
 
 ### Previous update

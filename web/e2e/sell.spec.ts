@@ -19,6 +19,7 @@ test.describe('sell page', () => {
     await expect(list.getByRole('button', { name: 'List With Us' })).toBeVisible()
 
     // Private Consultation first, and selected on a plain visit.
+    await expect(page.getByRole('heading', { name: 'Schedule a Call' })).toBeVisible()
     const tabs = page.locator('#valuation-form').getByRole('tab')
     await expect(tabs.first()).toHaveText('Private Consultation')
     await expect(tab(page, 'Private Consultation')).toHaveAttribute('aria-selected', 'true')

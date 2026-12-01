@@ -177,7 +177,7 @@ export default function SellPage() {
           </div>
         </section>
 
-        {/* 3. Schedule a briefing: light band, a teal brand panel with the keyhole mark | the form (D-62) */}
+        {/* 3. Schedule a call: light band, a teal brand panel with the keyhole mark | the form (D-62, D-66) */}
         <section
           id={VALUATION_ANCHOR}
           className="ll-sell-brief ll-pill-fields"
@@ -187,7 +187,7 @@ export default function SellPage() {
             <div className="ll-sell-brief-panel">
               <div className="ll-sell-brief-copy">
                 <span className="ll-sell-brief-mark" aria-hidden="true" />
-                <h2 id="sell-brief-title">Schedule a Briefing</h2>
+                <h2 id="sell-brief-title">Schedule a Call</h2>
                 <p className="ll-sell-brief-lead">
                   Select whether you are seeking a private consultation or an asset valuation.
                 </p>

@@ -65,6 +65,16 @@ test('the team section appears only once people are published, with a bio profil
     'src',
     /^\/media\/.+\.webp$/,
   )
+
+  // Also add a Sales Team member to verify the 3D flip card (experience + languages spoken, D-66).
+  await page.getByRole('button', { name: 'Add person' }).click()
+  const salesPerson = page.locator('.adm-group', { hasText: /^Person \d+/ }).last()
+  await salesPerson.getByLabel('Team group').selectOption('sales')
+  await salesPerson.getByLabel('Full name').fill('Playwright Sales Advisor')
+  await salesPerson.getByLabel('Job title').fill('Senior Property Consultant')
+  await salesPerson.getByLabel('Experience').fill('8+ years in Dubai luxury real estate')
+  await salesPerson.getByLabel('Languages spoken').fill('English, Arabic, Russian')
+
   await page.getByRole('button', { name: 'Save draft' }).click()
   await expect(
     page.getByText('The draft has changes that are not on the website yet.'),
@@ -92,6 +102,16 @@ test('the team section appears only once people are published, with a bio profil
   await expect(profile.getByText('Second paragraph, only in the profile.')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(profile).toBeHidden()
+
+  // Verify Sales Team tier and hover flip card showing experience & languages spoken (D-66).
+  const salesCard = section
+    .locator('[data-tier="sales"] .ll-team-card--flip', { hasText: 'Playwright Sales Advisor' })
+    .first()
+  await expect(salesCard).toBeVisible()
+  await salesCard.hover()
+  await expect(salesCard.getByText('8+ years in Dubai luxury real estate')).toBeVisible()
+  await expect(salesCard.getByText('Arabic')).toBeVisible()
+  await expect(salesCard.getByText('Russian')).toBeVisible()
 })
 
 test('the team cards fit the screen', async ({ page }, testInfo) => {
@@ -105,6 +125,7 @@ test('the team cards fit the screen', async ({ page }, testInfo) => {
   expect(overflow).toBeLessThanOrEqual(0)
   const columns = await section
     .locator('.ll-team-grid')
+    .first()
     .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length)
   if (isPhone(testInfo.project.name)) expect(columns).toBe(2)
   else expect(columns).toBeGreaterThanOrEqual(1)

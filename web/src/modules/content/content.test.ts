@@ -138,9 +138,39 @@ describe('Meet the Team (D-57)', () => {
     expect(parseDocument('about', withTeam([{ ...member, bio: 'x'.repeat(1201) }])).ok).toBe(false)
   })
 
-  it('caps the team at 24 people', () => {
-    expect(parseDocument('about', withTeam(Array(24).fill(member))).ok).toBe(true)
-    expect(parseDocument('about', withTeam(Array(25).fill(member))).ok).toBe(false)
+  it('caps the team at 30 people', () => {
+    expect(parseDocument('about', withTeam(Array(30).fill(member))).ok).toBe(true)
+    expect(parseDocument('about', withTeam(Array(31).fill(member))).ok).toBe(false)
+  })
+
+  it('supports team groups, sales experience/languages, leadership photo, and upgrades legacy members (D-66)', () => {
+    const legacyParsed = parseDocument('about', withTeam([member]))
+    expect(legacyParsed.ok).toBe(true)
+    if (legacyParsed.ok) {
+      expect(legacyParsed.data.team.members[0].group).toBe('management')
+      expect(legacyParsed.data.team.members[0].experience).toBe('')
+      expect(legacyParsed.data.team.members[0].languages).toBe('')
+    }
+
+    const salesMember = {
+      ...member,
+      group: 'sales',
+      experience: '8+ years in Dubai luxury real estate',
+      languages: 'English, Arabic, Russian',
+    }
+    const about = withTeam([salesMember]) as Record<string, unknown>
+    about.leadership = {
+      ...DEFAULT_ABOUT.leadership,
+      photo: '/media/0b5c2c4e-2222-4a5e-9c55-7d0f0a1b2c3d.webp',
+    }
+    const parsed = parseDocument('about', about)
+    expect(parsed.ok).toBe(true)
+    if (parsed.ok) {
+      expect(parsed.data.leadership.photo).toBe('/media/0b5c2c4e-2222-4a5e-9c55-7d0f0a1b2c3d.webp')
+      expect(parsed.data.team.members[0].group).toBe('sales')
+      expect(parsed.data.team.members[0].experience).toBe('8+ years in Dubai luxury real estate')
+      expect(parsed.data.team.members[0].languages).toBe('English, Arabic, Russian')
+    }
   })
 })
 

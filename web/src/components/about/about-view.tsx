@@ -1,12 +1,12 @@
 import Link from 'next/link'
-import { ResponsiveImg } from '@/components/ui/responsive-img'
+import { getResponsiveImage, ResponsiveImg } from '@/components/ui/responsive-img'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { ArrowUpRightIcon, ChevronRightIcon } from '@/components/ui/icons'
 import type { DeveloperBrand } from '@/data/catalog'
 import type { AboutContent } from '@/data/content-defaults'
 import { DeveloperShowcase } from '@/components/home/developer-showcase'
-import { visibleMembers } from '@/lib/team'
+import { mediaPhotoSources, visibleMembers } from '@/lib/team'
 import { TeamSection } from './team-section'
 
 /** About page markup: published content (app/about/page.tsx) or the draft (admin preview). */
@@ -76,57 +76,77 @@ export function AboutView({
         <section id="leadership" className="ll-section-muted">
           <div className="ll-container">
             <div className="ll-leadership-panel">
-              <div className="ll-leadership-emblem">
-                {/* Plain <img> on purpose: static logo, and next/image needs sharp at runtime (cPanel host). */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/brand/logo-horizontal-white.png"
-                  alt="LEAP LIVING"
-                  width={118}
-                  height={34}
-                  loading="lazy"
-                  decoding="async"
-                  style={{ height: '34px', width: 'auto', alignSelf: 'flex-start' }}
-                />
-                <div>
+              {leadership.photo ? (
+                <div className="ll-leadership-portrait">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    {...(mediaPhotoSources(leadership.photo) ?? getResponsiveImage(leadership.photo))}
+                    sizes="(max-width: 900px) 100vw, 320px"
+                    alt={`${leadership.name}, ${leadership.role}`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="ll-leadership-portrait-caption">
+                    <div className="ll-leadership-portrait-name">{leadership.name}</div>
+                    <div className="ll-leadership-portrait-role">{leadership.role}</div>
+                    {leadership.badge && (
+                      <div className="ll-leadership-portrait-badge">{leadership.badge}</div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="ll-leadership-emblem">
+                  {/* Plain <img> on purpose: static logo, and next/image needs sharp at runtime (cPanel host). */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/brand/logo-horizontal-white.png"
+                    alt="LEAP LIVING"
+                    width={118}
+                    height={34}
+                    loading="lazy"
+                    decoding="async"
+                    style={{ height: '34px', width: 'auto', alignSelf: 'flex-start' }}
+                  />
+                  <div>
+                    <div
+                      style={{
+                        fontSize: '0.68rem',
+                        letterSpacing: '0.15em',
+                        textTransform: 'uppercase',
+                        color: 'var(--brand-teal-25)',
+                        marginBottom: '0.4rem',
+                      }}
+                    >
+                      Executive Profile
+                    </div>
+                    <div
+                      className="ll-serif-title"
+                      style={{ color: 'var(--white)', fontSize: '1.4rem', lineHeight: 1.3 }}
+                    >
+                      {leadership.name}
+                    </div>
+                    <div
+                      style={{
+                        color: 'var(--brand-teal-50)',
+                        fontSize: '0.82rem',
+                        marginTop: '0.25rem',
+                      }}
+                    >
+                      {leadership.role}
+                    </div>
+                  </div>
                   <div
                     style={{
-                      fontSize: '0.68rem',
-                      letterSpacing: '0.15em',
-                      textTransform: 'uppercase',
+                      borderTop: '1px solid rgba(255,255,255,0.18)',
+                      paddingTop: '0.85rem',
+                      fontSize: '0.75rem',
                       color: 'var(--brand-teal-25)',
-                      marginBottom: '0.4rem',
                     }}
                   >
-                    Executive Profile
-                  </div>
-                  <div
-                    className="ll-serif-title"
-                    style={{ color: 'var(--white)', fontSize: '1.4rem', lineHeight: 1.3 }}
-                  >
-                    {leadership.name}
-                  </div>
-                  <div
-                    style={{
-                      color: 'var(--brand-teal-50)',
-                      fontSize: '0.82rem',
-                      marginTop: '0.25rem',
-                    }}
-                  >
-                    {leadership.role}
+                    {leadership.badge}
                   </div>
                 </div>
-                <div
-                  style={{
-                    borderTop: '1px solid rgba(255,255,255,0.18)',
-                    paddingTop: '0.85rem',
-                    fontSize: '0.75rem',
-                    color: 'var(--brand-teal-25)',
-                  }}
-                >
-                  {leadership.badge}
-                </div>
-              </div>
+              )}
 
               <div>
                 <div className="ll-eyebrow">Leadership</div>

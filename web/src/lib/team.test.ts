@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { bioParagraphs, initials, mediaPhotoSources, visibleMembers } from './team'
+import {
+  bioParagraphs,
+  groupTeamMembers,
+  initials,
+  mediaPhotoSources,
+  parseLanguages,
+  visibleMembers,
+} from './team'
 
-describe('team helpers (D-57)', () => {
+describe('team helpers (D-57, D-66)', () => {
   it('builds initials from the first and last name', () => {
     expect(initials('Sara Al Mansoori')).toBe('SM')
     expect(initials('  omar  ')).toBe('O')
@@ -13,8 +20,31 @@ describe('team helpers (D-57)', () => {
     expect(bioParagraphs('   ')).toEqual([])
   })
 
+  it('parses comma/slash-separated languages and deduplicates case-insensitively', () => {
+    expect(parseLanguages('English, Arabic / Russian, english')).toEqual([
+      'English',
+      'Arabic',
+      'Russian',
+    ])
+    expect(parseLanguages('   ')).toEqual([])
+    expect(parseLanguages(undefined)).toEqual([])
+  })
+
   it('skips members without a name', () => {
     expect(visibleMembers([{ name: 'A' }, { name: '  ' }]).map((m) => m.name)).toEqual(['A'])
+  })
+
+  it('groups members into leadership, management (default) and sales rows', () => {
+    const grouped = groupTeamMembers([
+      { name: 'Mohab Samak', group: 'leadership' },
+      { name: 'Manager One', group: 'management' },
+      { name: 'Legacy Person' },
+      { name: 'Agent One', group: 'sales' },
+      { name: '   ', group: 'sales' },
+    ])
+    expect(grouped.leadership.map((m) => m.name)).toEqual(['Mohab Samak'])
+    expect(grouped.management.map((m) => m.name)).toEqual(['Manager One', 'Legacy Person'])
+    expect(grouped.sales.map((m) => m.name)).toEqual(['Agent One'])
   })
 
   it('offers the 800 px copy of an uploaded photo', () => {

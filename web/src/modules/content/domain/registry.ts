@@ -182,12 +182,19 @@ export const ABOUT_SECTIONS: Record<keyof AboutContent, SectionDef> = {
     },
   },
   leadership: {
-    label: 'Leadership',
+    label: 'Leadership (CEO — Mohab Samak)',
+    help: 'Appears first above Meet the Team. Upload a portrait photo (4:5) once ready; while empty, the teal executive card is shown.',
     fields: {
       name: { kind: 'text', label: 'Name', max: 60 },
       role: { kind: 'text', label: 'Title', max: 60 },
       shortRole: { kind: 'text', label: 'Short title', max: 20 },
       badge: { kind: 'text', label: 'Badge line', max: 80 },
+      photo: {
+        kind: 'image',
+        label: 'Portrait photo',
+        optional: true,
+        help: 'Portrait 4:5 (e.g. 1600 × 2000 px), face in the upper third.',
+      },
       paragraphs: {
         kind: 'list',
         label: 'Biography',
@@ -202,7 +209,7 @@ export const ABOUT_SECTIONS: Record<keyof AboutContent, SectionDef> = {
   },
   team: {
     label: 'Meet the Team',
-    help: 'Shown under the CEO profile once at least one person is added and the page is published. Photos: portrait, 4:5 (e.g. 1600 × 2000 px), face in the upper third, same background for everyone. An empty photo shows the initials.',
+    help: 'Shown under the CEO profile once at least one person is added and the page is published. Row order: Executive/CEO (optional), then Management Team (3 across), then Sales Team (cards flip on hover to show experience and languages spoken). Photos: portrait 4:5 (e.g. 1600 × 2000 px), face in the upper third.',
     fields: {
       title: { kind: 'text', label: 'Heading', max: 60 },
       intro: { kind: 'textarea', label: 'Short text under the heading', max: 260, optional: true },
@@ -211,18 +218,43 @@ export const ABOUT_SECTIONS: Record<keyof AboutContent, SectionDef> = {
         label: 'Team members',
         itemLabel: 'Person',
         min: 0,
-        max: 24,
-        help: 'The order here is the order on the page.',
+        max: 30,
+        help: 'Pick each person’s team group (Management Team or Sales Team). Within each group, people appear in the order listed here.',
         item: {
+          group: {
+            kind: 'select',
+            label: 'Team group',
+            default: 'management',
+            options: [
+              { value: 'management', label: 'Management Team (Row 2 — 3 across)' },
+              { value: 'sales', label: 'Sales Team (Row 3 — flips on hover)' },
+              { value: 'leadership', label: 'Executive / CEO (Row 1 — centered)' },
+            ],
+            help: 'Sales Team cards flip on hover (or tap on mobile) to reveal Experience and Languages spoken.',
+          },
           name: { kind: 'text', label: 'Full name', max: 60 },
           role: { kind: 'text', label: 'Job title', max: 70 },
           photo: { kind: 'image', label: 'Photo', optional: true },
+          experience: {
+            kind: 'text',
+            label: 'Experience',
+            max: 160,
+            optional: true,
+            help: 'Shown on the flip card back (and profile), e.g. 8+ years in Dubai luxury real estate.',
+          },
+          languages: {
+            kind: 'text',
+            label: 'Languages spoken',
+            max: 180,
+            optional: true,
+            help: 'Separate with commas, e.g. English, Arabic, Russian. Shown as tags on the flip card back.',
+          },
           bio: {
             kind: 'textarea',
             label: 'Biography',
             max: 1200,
             optional: true,
-            help: 'About 60–120 words. The card shows the start; “Read bio” opens all of it.',
+            help: 'About 60–120 words. “Read bio” opens the full profile.',
           },
           brn: {
             kind: 'text',

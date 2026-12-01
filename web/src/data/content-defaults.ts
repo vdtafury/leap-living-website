@@ -175,6 +175,8 @@ export const DEFAULT_ABOUT = {
     role: 'Chief Executive Officer',
     shortRole: 'CEO',
     badge: '21+ Years UAE Real Estate Leadership (Since 2005)',
+    // D-66: uploaded from Admin -> About page -> Leadership once photoshoot images arrive.
+    photo: '',
     paragraphs: [
       'Since beginning his real estate career in Dubai in 2005, Mohab Samak has held senior leadership and executive roles across prominent industry firms including Emaar Properties, Hamptons International, Coldwell Banker, Engel & Völkers Dubai, D&B Properties, and Metropolitan Premium Properties.',
       'His career spans large-scale residential and commercial master developments, developer project commercialisation, private wealth mandates, and cross-cycle advisory strategy.',
@@ -182,7 +184,7 @@ export const DEFAULT_ABOUT = {
     ctaLabel: 'Request an Executive Consultation',
     ctaHref: '/contact',
   },
-  // D-57: filled from the admin once the team photos and bios arrive. While the list is
+  // D-57 / D-66: filled from the admin once the team photos and bios arrive. While the list is
   // empty the section (and its #team anchor) is not rendered: no placeholder people.
   team: {
     title: 'Meet the Team',
@@ -197,11 +199,16 @@ export const DEFAULT_ABOUT = {
   },
 }
 
-/** One person in the About page's Meet the Team section (D-57). Empty strings = not shown. */
+export type TeamGroup = 'leadership' | 'management' | 'sales'
+
+/** One person in the About page's Meet the Team section (D-57, D-66). Empty strings = not shown. */
 export interface TeamMember {
+  group: TeamGroup
   name: string
   role: string
   photo: string
+  experience: string
+  languages: string
   bio: string
   brn: string
   email: string

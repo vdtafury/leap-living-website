@@ -9,6 +9,14 @@
   margin-bottom: clamp(2rem, 3.4vw, 3rem);
 }
 
+.ll-team-tier + .ll-team-tier {
+  margin-top: clamp(2.5rem, 4vw, 3.5rem);
+}
+
+.ll-team-tier-label {
+  margin-bottom: 1.25rem;
+}
+
 .ll-team-grid {
   list-style: none;
   margin: 0;
@@ -18,10 +26,28 @@
   gap: clamp(1.25rem, 2vw, 1.75rem);
 }
 
+/* Row 1 (CEO / Executive): centered portrait card(s) */
+.ll-team-grid--leadership {
+  grid-template-columns: repeat(auto-fit, minmax(0, 320px));
+  justify-content: center;
+}
+
+/* Row 2 (Management Team — 3 people): balanced 3-across row on desktop (D-66) */
+.ll-team-grid--management {
+  grid-template-columns: repeat(3, minmax(0, 340px));
+  justify-content: center;
+}
+
+.ll-team-grid--management[data-count='1'],
+.ll-team-grid--management[data-count='2'] {
+  grid-template-columns: repeat(auto-fit, minmax(0, 320px));
+  justify-content: center;
+}
+
 /* Small teams: keep the cards a portrait size instead of stretching across the row. */
-.ll-team-grid[data-count='1'],
-.ll-team-grid[data-count='2'],
-.ll-team-grid[data-count='3'] {
+.ll-team-grid--sales[data-count='1'],
+.ll-team-grid--sales[data-count='2'],
+.ll-team-grid--sales[data-count='3'] {
   grid-template-columns: repeat(auto-fill, minmax(0, 300px));
 }
 
@@ -334,18 +360,335 @@
   color: var(--white);
 }
 
+/* Optional experience / languages meta lines on standard cards & dialog */
+.ll-team-meta-line {
+  margin: 0.45rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--heading);
+  font-weight: 500;
+}
+
+.ll-team-meta-langs {
+  color: var(--body-text);
+  font-weight: 400;
+}
+
+.ll-team-profile-facts {
+  margin: 1rem 0 0;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-tint);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.ll-team-profile-facts dt {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--action-teal);
+}
+
+.ll-team-profile-facts dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--heading);
+}
+
+/* ---------- Sales Team interactive 3D flip cards (D-66) ---------- */
+
+.ll-team-card--flip {
+  display: block;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  perspective: 1200px;
+}
+
+.ll-team-card--flip:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.ll-team-flip-inner {
+  position: relative;
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.22, 0.78, 0.2, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ll-team-card--flip:hover .ll-team-flip-inner {
+    transform: rotateY(180deg);
+  }
+}
+
+.ll-team-card--flip.is-flipped .ll-team-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.ll-team-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.ll-team-face--front {
+  background: var(--white);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.ll-team-face--back {
+  position: relative;
+  isolation: isolate;
+  transform: rotateY(180deg);
+  padding: 1.35rem 1.25rem 1.2rem;
+  color: var(--white);
+  background: linear-gradient(155deg, #287f82 0%, #185c5e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.ll-team-face--back::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 68%;
+  aspect-ratio: 1;
+  right: -24%;
+  bottom: -18%;
+  background: var(--keyhole-white) center / contain no-repeat;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.ll-team-foot--flip {
+  min-height: 0;
+  padding-top: 0.85rem;
+}
+
+.ll-team-flip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.78rem;
+  border: 1px solid rgba(var(--brand-teal-rgb), 0.35);
+  border-radius: 999px;
+  background: var(--surface-tint);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--dark-teal);
+  cursor: pointer;
+  min-height: 30px;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.ll-team-flip-btn:hover {
+  background: var(--action-teal);
+  border-color: var(--action-teal);
+  color: var(--white);
+}
+
+.ll-team-flip-btn:focus-visible,
+.ll-team-back-more:focus-visible,
+.ll-team-unflip-btn:focus-visible {
+  outline: 2px solid var(--brand-teal);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+.ll-team-back-head {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.ll-team-back-role {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.ll-team-back-name {
+  margin: 0.3rem 0 0;
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--white);
+}
+
+.ll-team-back-brn {
+  margin: 0.25rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ll-team-back-details {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.ll-team-back-block {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ll-team-back-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ll-team-back-value {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--white);
+}
+
+.ll-team-back-bio {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92);
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ll-team-lang-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ll-team-lang-list li {
+  padding: 0.26rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--white);
+}
+
+.ll-team-back-foot {
+  margin-top: auto;
+  padding-top: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ll-team-back-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--white);
+  cursor: pointer;
+}
+
+.ll-team-back-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ll-team-back-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ll-team-links.is-inverted {
+  margin-left: 0;
+}
+
+.ll-team-links.is-inverted a {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: var(--white);
+}
+
+.ll-team-links.is-inverted a:hover {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--dark-teal);
+}
+
+.ll-team-unflip-btn {
+  margin-left: auto;
+  padding: 0.32rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 30px;
+}
+
+.ll-team-unflip-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Desktop hovers automatically; keep Flip back button subtle unless toggled. */
+  .ll-team-card--flip:not(.is-flipped) .ll-team-unflip-btn {
+    opacity: 0.75;
+  }
+}
+
 /* ---------- responsive ---------- */
 
 @media (max-width: 1100px) {
-  .ll-team-grid {
+  .ll-team-grid,
+  .ll-team-grid--management {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 760px) {
   .ll-team-grid,
-  .ll-team-grid[data-count] {
+  .ll-team-grid[data-count],
+  .ll-team-grid--management,
+  .ll-team-grid--management[data-count],
+  .ll-team-grid--sales[data-count] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
   }
 
   /* Profile becomes a bottom sheet: photo on top, text scrolls. */
@@ -439,7 +782,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ll-team-card,
   .ll-team-photo img,
-  .ll-team-more svg {
+  .ll-team-more svg,
+  .ll-team-flip-inner {
     transition: none;
   }
 

@@ -17,7 +17,7 @@ export interface ListingImage {
  */
 const LOCAL_IMAGE_PATH = /^\/(images|media)\/[A-Za-z0-9][A-Za-z0-9._/-]*$/
 const TRUSTED_CRM_IMAGE_URL =
-  /^https:\/\/([a-z0-9-]+\.)*(pixxicrm\.(ae|com)|amazonaws\.com|cloudfront\.net|digitaloceanspaces\.com|aliyuncs\.com|storage\.googleapis\.com|blob\.core\.windows\.net)\/[^\s<>"]+$/i
+  /^https:\/\/([a-z0-9-]+\.)*(pixxicrm\.(ae|com)|amazonaws\.com|cloudfront\.net|digitaloceanspaces\.com|aliyuncs\.com|storage\.googleapis\.com|blob\.core\.windows\.net|cloudinary\.com|imgix\.net|r2\.dev|b-cdn\.net)\/[^\s<>"]+$/i
 
 export const imageUrlSchema = z
   .string()
