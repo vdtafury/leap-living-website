@@ -5,7 +5,7 @@ await vi.hoisted(async () => {
   useTestEnvironment()
 })
 
-import { ensureReady } from '@/server/bootstrap'
+import { ensureReady, seedTeamDefaults } from '@/server/bootstrap'
 import { prisma } from '@/server/db'
 import {
   DEFAULT_ABOUT,
@@ -174,6 +174,59 @@ describe('Meet the Team (D-57)', () => {
       expect(parsed.data.team.members[0].experience).toBe('8+ years in Dubai luxury real estate')
       expect(parsed.data.team.members[0].languages).toBe('English, Arabic, Russian')
     }
+  })
+})
+
+describe('shipped team members on an older database (D-67)', () => {
+  const teamOf = async () => {
+    const row = await prisma.contentDocument.findUniqueOrThrow({ where: { key: 'about' } })
+    const names = (json: string | null) =>
+      json ? (JSON.parse(json).team.members as { name: string }[]).map((m) => m.name) : null
+    return { draft: names(row.draft), published: names(row.published) }
+  }
+
+  it('fills an empty saved team once, and a team emptied later stays empty', async () => {
+    // An About page saved before the team shipped: empty team, and the one-off not run yet.
+    const old = structuredClone(DEFAULT_ABOUT)
+    old.team.members = []
+    const json = JSON.stringify(old)
+    await prisma.contentDocument.update({
+      where: { key: 'about' },
+      data: { draft: json, published: json },
+    })
+    await prisma.auditLog.deleteMany({ where: { action: 'system.team_seeded' } })
+
+    expect(await seedTeamDefaults()).toBe(true)
+    const shipped = DEFAULT_ABOUT.team.members.map((m) => m.name)
+    expect(await teamOf()).toEqual({ draft: shipped, published: shipped })
+    expect(await seedTeamDefaults()).toBe(false)
+
+    // An editor removes everyone and publishes: nobody is added back.
+    const empty = structuredClone(DEFAULT_ABOUT)
+    empty.team.members = []
+    expect((await saveDraft(editor(), 'about', empty)).ok).toBe(true)
+    expect((await publishContent(editor(), 'about')).ok).toBe(true)
+    expect(await seedTeamDefaults()).toBe(false)
+    expect(await teamOf()).toEqual({ draft: [], published: [] })
+    expect((await getPublishedContent('about')).team.members).toEqual([])
+  })
+
+  it('leaves a team that already has people alone', async () => {
+    const withPeople = structuredClone(DEFAULT_ABOUT)
+    withPeople.team.members = [{ ...DEFAULT_ABOUT.team.members[0], name: 'Kept Person' }]
+    const json = JSON.stringify(withPeople)
+    await prisma.contentDocument.update({
+      where: { key: 'about' },
+      data: { draft: json, published: json },
+    })
+    await prisma.auditLog.deleteMany({ where: { action: 'system.team_seeded' } })
+    expect(await seedTeamDefaults()).toBe(false)
+    expect(await teamOf()).toEqual({ draft: ['Kept Person'], published: ['Kept Person'] })
+  })
+
+  it('is skipped when starter content is switched off', async () => {
+    await prisma.auditLog.deleteMany({ where: { action: 'system.team_seeded' } })
+    expect(await seedTeamDefaults({ SEED_STARTER_CONTENT: 'false' })).toBe(false)
   })
 })
 

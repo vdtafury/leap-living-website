@@ -6,7 +6,7 @@ import { ArrowUpRightIcon, ChevronRightIcon } from '@/components/ui/icons'
 import type { DeveloperBrand } from '@/data/catalog'
 import type { AboutContent } from '@/data/content-defaults'
 import { DeveloperShowcase } from '@/components/home/developer-showcase'
-import { mediaPhotoSources, visibleMembers } from '@/lib/team'
+import { mediaPhotoSources } from '@/lib/team'
 import { TeamSection } from './team-section'
 
 /** About page markup: published content (app/about/page.tsx) or the draft (admin preview). */
@@ -18,8 +18,6 @@ export function AboutView({
   developers: DeveloperBrand[]
 }) {
   const { hero, pillars, leadership, team, services } = content
-  // Section backgrounds alternate; with no team published, services keeps its white.
-  const hasTeam = visibleMembers(team.members).length > 0
   return (
     <>
       <SiteHeader />
@@ -72,15 +70,20 @@ export function AboutView({
           </div>
         </section>
 
-        {/* Executive Leadership: Mohab Samak — CEO (Strictly CEO title only) */}
-        <section id="leadership" className="ll-section-muted">
-          <div className="ll-container">
+        {/* Meet the Team (D-66, D-67): one section in three tiers. The CEO (Leadership content)
+            is the first row, then the Management Team, then the Sales Team. */}
+        <TeamSection
+          title={team.title}
+          intro={team.intro}
+          members={team.members}
+          lead={
             <div className="ll-leadership-panel">
               {leadership.photo ? (
                 <div className="ll-leadership-portrait">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    {...(mediaPhotoSources(leadership.photo) ?? getResponsiveImage(leadership.photo))}
+                    {...(mediaPhotoSources(leadership.photo) ??
+                      getResponsiveImage(leadership.photo))}
                     sizes="(max-width: 900px) 100vw, 320px"
                     alt={`${leadership.name}, ${leadership.role}`}
                     loading="lazy"
@@ -149,9 +152,8 @@ export function AboutView({
               )}
 
               <div>
-                <div className="ll-eyebrow">Leadership</div>
                 <div className="ll-leadership-meta">
-                  <span className="ll-leadership-name">{leadership.name}</span>
+                  <h4 className="ll-leadership-name">{leadership.name}</h4>
                   <span className="ll-leadership-title">{leadership.shortRole}</span>
                 </div>
                 {leadership.paragraphs.map((paragraph, index) => (
@@ -172,14 +174,11 @@ export function AboutView({
                 </Link>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Meet the Team (D-57): hidden until the admin publishes at least one person */}
-        <TeamSection title={team.title} intro={team.intro} members={team.members} />
+          }
+        />
 
         {/* Full 9 Core Advisory Services including Consultancy */}
-        <section id="services" className={hasTeam ? 'll-section-muted' : 'll-section-light'}>
+        <section id="services" className="ll-section-light">
           <div className="ll-container">
             <div className="ll-section-header">
               <div>

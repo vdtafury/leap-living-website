@@ -42,9 +42,10 @@ export function visibleMembers<T extends { name: string }>(members: readonly T[]
 
 /**
  * Splits visible team members into the client's 3-tier hierarchy (D-66):
- * 1. leadership (Executive / CEO — centered top row, optional if Mohab is shown above)
- * 2. management (Management Team — centered 3-column row)
- * 3. sales (Sales Team — interactive flip cards showing experience & languages)
+ * 1. leadership ("Executive" entries; shown first in the Management Team, since the top row
+ *    of Meet the Team is the CEO from the About page's Leadership content, D-67)
+ * 2. management (Management Team)
+ * 3. sales (Sales Team)
  * Legacy members without a group default to management.
  */
 export function groupTeamMembers<T extends { name: string; group?: TeamGroup }>(
@@ -59,6 +60,44 @@ export function groupTeamMembers<T extends { name: string; group?: TeamGroup }>(
     else management.push(member)
   }
   return { leadership, management, sales }
+}
+
+/**
+ * Splits a group into rows of at most `max`, as even as possible (owner D-67: any number of
+ * agents). 5 -> 3 + 2, 6 -> 3 + 3, 7 -> 4 + 3, 9 -> 3 + 3 + 3, 10 -> 4 + 3 + 3.
+ */
+export function chunkRows<T>(items: readonly T[], max: number): T[][] {
+  if (items.length === 0) return []
+  const rows = Math.ceil(items.length / Math.max(1, max))
+  const base = Math.floor(items.length / rows)
+  const extra = items.length % rows
+  const out: T[][] = []
+  let start = 0
+  for (let r = 0; r < rows; r++) {
+    const size = base + (r < extra ? 1 : 0)
+    out.push(items.slice(start, start + size))
+    start += size
+  }
+  return out
+}
+
+/** Whether a card has anything to reveal on hover / tap (experience, languages, BRN, bio, links). */
+export function hasMemberDetails(member: {
+  experience?: string
+  languages?: string
+  brn?: string
+  bio?: string
+  email?: string
+  linkedin?: string
+}): boolean {
+  return Boolean(
+    member.experience?.trim() ||
+    parseLanguages(member.languages).length > 0 ||
+    member.brn?.trim() ||
+    member.bio?.trim() ||
+    member.email?.trim() ||
+    member.linkedin?.trim(),
+  )
 }
 
 /**

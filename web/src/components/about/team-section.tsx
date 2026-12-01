@@ -1,17 +1,38 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react'
 import { getResponsiveImage } from '@/components/ui/responsive-img'
 import { ArrowRightIcon, CloseIcon, LinkedInIcon, MailIcon } from '@/components/ui/icons'
 import type { TeamMember } from '@/data/content-defaults'
 import { TEAM_ANCHOR } from '@/lib/anchors'
 import {
   bioParagraphs,
+  chunkRows,
   groupTeamMembers,
+  hasMemberDetails,
   initials,
   mediaPhotoSources,
   parseLanguages,
 } from '@/lib/team'
+
+/** Desktop row layout: with a mouse, the row of portraits widens the one under the pointer. */
+const ROW_QUERY = '(min-width: 900px)'
+/**
+ * Pointer type of the event, not a media query: touch laptops and some browsers report
+ * `hover: none` with a mouse attached, and a tap also fires mouseenter.
+ */
+const isMouse = (pointerType: string) =>
+  pointerType === 'mouse' && window.matchMedia(ROW_QUERY).matches
+/** At most this many portraits share a desktop row; bigger groups wrap into balanced rows. */
+const ROW_MAX = 4
 
 function photoSources(src: string): { src: string; srcSet?: string } {
   return mediaPhotoSources(src) ?? getResponsiveImage(src)
@@ -42,9 +63,7 @@ function ContactLinks({
 }) {
   if (!member.email && !member.linkedin) return null
   return (
-    <div
-      className={`ll-team-links${large ? ' is-large' : ''}${inverted ? ' is-inverted' : ''}`}
-    >
+    <div className={`ll-team-links${large ? ' is-large' : ''}${inverted ? ' is-inverted' : ''}`}>
       {member.email && (
         <a href={`mailto:${member.email}`} aria-label={`Email ${member.name}`}>
           <MailIcon size={large ? 16 : 15} />
@@ -66,183 +85,212 @@ function ContactLinks({
   )
 }
 
-function StandardMemberCard({
+/**
+ * One portrait in a crew row. At rest: the photo with the name and title on it, so everyone
+ * reads at a glance. Open (hover, keyboard focus or a tap): the portrait widens and a glass
+ * card rises with experience, languages, BRN, the bio link and contact links.
+ */
+function CrewCard({
   member,
+  domId,
+  open,
+  onOpen,
+  onHover,
+  onToggle,
+  onClose,
   onOpenBio,
 }: {
   member: TeamMember
+  domId: string
+  open: boolean
+  onOpen: () => void
+  /** Pointer entered: opens only with a real mouse (a tap also fires pointerenter). */
+  onHover: () => void
+  /** `mouse`: a mouse click keeps the card open (hover already opened it); else it toggles. */
+  onToggle: (mouse: boolean) => void
+  onClose: () => void
   onOpenBio: () => void
 }) {
   const langs = parseLanguages(member.languages)
+  const rich = hasMemberDetails(member)
+  const cardRef = useRef<HTMLLIElement>(null)
+  const pointerType = useRef('')
+  /** Set while Escape hands focus back to the toggle, so that focus does not reopen it. */
+  const quiet = useRef(false)
+
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => {
+    // detail 0: Enter / Space on the button, which toggles like a tap.
+    const mouse = event.detail !== 0 && isMouse(pointerType.current)
+    onToggle(mouse)
+    if (open || mouse) return
+    // Phones: the opened portrait takes its own row; keep it on screen after the reflow.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        cardRef.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+      }),
+    )
+  }
+
+  const onFocus = (event: FocusEvent<HTMLLIElement>) => {
+    // Keyboard focus opens the card; a mouse or touch press is handled by the click instead.
+    if (quiet.current) quiet.current = false
+    else if ((event.target as HTMLElement).matches(':focus-visible')) onOpen()
+  }
+  const onBlur = (event: FocusEvent<HTMLLIElement>) => {
+    if (open && !event.currentTarget.contains(event.relatedTarget as Node | null)) onClose()
+  }
+  const onKeyDown = (event: KeyboardEvent<HTMLLIElement>) => {
+    if (event.key === 'Escape' && open) {
+      event.stopPropagation()
+      onClose()
+      quiet.current = true
+      event.currentTarget.querySelector<HTMLButtonElement>('.ll-crew-toggle')?.focus()
+      quiet.current = false
+    }
+  }
+
   return (
-    <li className="ll-team-card">
-      <div className="ll-team-photo">
-        <Portrait
-          member={member}
-          sizes="(max-width: 560px) 46vw, (max-width: 1100px) 31vw, 320px"
-        />
+    <li
+      ref={cardRef}
+      className="ll-crew-card"
+      data-open={rich && open}
+      data-rich={rich}
+      onPointerEnter={
+        rich
+          ? (event) => {
+              if (isMouse(event.pointerType)) onHover()
+            }
+          : undefined
+      }
+      onPointerDown={(event) => {
+        pointerType.current = event.pointerType
+      }}
+      onFocus={rich ? onFocus : undefined}
+      onBlur={rich ? onBlur : undefined}
+      onKeyDown={rich ? onKeyDown : undefined}
+    >
+      <div className="ll-crew-photo">
+        <Portrait member={member} sizes="(max-width: 899px) 50vw, 440px" />
       </div>
-      <div className="ll-team-body">
-        <h3 className="ll-team-name">{member.name}</h3>
-        {member.role && <p className="ll-team-role">{member.role}</p>}
-        {member.brn && <p className="ll-team-brn">BRN {member.brn}</p>}
-        {member.experience && <p className="ll-team-meta-line">{member.experience}</p>}
-        {langs.length > 0 && (
-          <p className="ll-team-meta-line ll-team-meta-langs">{langs.join(' · ')}</p>
-        )}
-        {member.bio && <p className="ll-team-excerpt">{bioParagraphs(member.bio)[0]}</p>}
-        <div className="ll-team-foot">
-          {member.bio && (
-            <button
-              type="button"
-              className="ll-team-more"
-              onClick={onOpenBio}
-              aria-haspopup="dialog"
-            >
-              <span>Read bio</span>
-              <span className="sr-only"> of {member.name}</span>
-              <ArrowRightIcon size={14} />
-            </button>
-          )}
-          <ContactLinks member={member} />
-        </div>
+      <span className="ll-crew-shade" aria-hidden="true" />
+
+      <div className="ll-crew-caption">
+        <h4 className="ll-crew-name">{member.name}</h4>
+        {member.role && <p className="ll-crew-role">{member.role}</p>}
       </div>
+
+      {rich && (
+        <>
+          <button
+            type="button"
+            className="ll-crew-toggle"
+            aria-expanded={open}
+            aria-controls={domId}
+            onClick={toggle}
+          >
+            <span className="sr-only">
+              {open ? 'Hide details for' : 'Show details for'} {member.name}
+            </span>
+            <span className="ll-crew-plus" aria-hidden="true" />
+          </button>
+
+          <div className="ll-crew-dossier" id={domId}>
+            {member.role && <p className="ll-crew-dossier-role">{member.role}</p>}
+            <p className="ll-crew-dossier-name" aria-hidden="true">
+              {member.name}
+            </p>
+            {(member.experience || langs.length > 0) && (
+              <dl className="ll-crew-facts">
+                {member.experience && (
+                  <div>
+                    <dt>Experience</dt>
+                    <dd>{member.experience}</dd>
+                  </div>
+                )}
+                {langs.length > 0 && (
+                  <div>
+                    <dt>Languages spoken</dt>
+                    <dd>
+                      <ul className="ll-crew-langs">
+                        {langs.map((lang) => (
+                          <li key={lang}>{lang}</li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
+            {(member.brn || member.bio || member.email || member.linkedin) && (
+              <div className="ll-crew-actions">
+                {member.brn && (
+                  <span className="ll-crew-brn tabular-nums">
+                    <span>BRN</span> {member.brn}
+                  </span>
+                )}
+                {member.bio && (
+                  <button
+                    type="button"
+                    className="ll-crew-bio"
+                    onClick={onOpenBio}
+                    aria-haspopup="dialog"
+                  >
+                    <span>Read bio</span>
+                    <span className="sr-only"> of {member.name}</span>
+                    <ArrowRightIcon size={14} />
+                  </button>
+                )}
+                <ContactLinks member={member} inverted />
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </li>
   )
 }
 
-function SalesFlipCard({
-  member,
-  isFlipped,
-  onToggleFlip,
-  onOpenBio,
-}: {
-  member: TeamMember
-  isFlipped: boolean
-  onToggleFlip: () => void
-  onOpenBio: () => void
-}) {
-  const langs = parseLanguages(member.languages)
-  const hasBackDetails = Boolean(member.experience || langs.length > 0)
+function TierLabel({ children }: { children: ReactNode }) {
   return (
-    <li className={`ll-team-card ll-team-card--flip${isFlipped ? ' is-flipped' : ''}`}>
-      <div className="ll-team-flip-inner">
-        {/* Front face: portrait + name + title + subtle flip cue */}
-        <div className="ll-team-face ll-team-face--front">
-          <div className="ll-team-photo">
-            <Portrait
-              member={member}
-              sizes="(max-width: 560px) 46vw, (max-width: 1100px) 31vw, 300px"
-            />
-          </div>
-          <div className="ll-team-body">
-            <h3 className="ll-team-name">{member.name}</h3>
-            {member.role && <p className="ll-team-role">{member.role}</p>}
-            {member.brn && <p className="ll-team-brn">BRN {member.brn}</p>}
-            <div className="ll-team-foot ll-team-foot--flip">
-              <button
-                type="button"
-                className="ll-team-flip-btn"
-                aria-pressed={isFlipped}
-                aria-label={`View experience and languages for ${member.name}`}
-                onClick={onToggleFlip}
-              >
-                <span>{hasBackDetails ? 'Experience & languages' : 'View profile'}</span>
-                <ArrowRightIcon size={13} />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Back face: experience & languages spoken on branded deep-teal panel (D-66) */}
-        <div className="ll-team-face ll-team-face--back">
-          <div className="ll-team-back-head">
-            {member.role && <p className="ll-team-back-role">{member.role}</p>}
-            <p className="ll-team-back-name">{member.name}</p>
-            {member.brn && <p className="ll-team-back-brn">BRN {member.brn}</p>}
-          </div>
-
-          <div className="ll-team-back-details">
-            {member.experience && (
-              <div className="ll-team-back-block">
-                <span className="ll-team-back-label">Experience</span>
-                <p className="ll-team-back-value">{member.experience}</p>
-              </div>
-            )}
-            {langs.length > 0 && (
-              <div className="ll-team-back-block">
-                <span className="ll-team-back-label">Languages Spoken</span>
-                <ul
-                  className="ll-team-lang-list"
-                  aria-label={`Languages spoken by ${member.name}`}
-                >
-                  {langs.map((lang) => (
-                    <li key={lang}>{lang}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {!hasBackDetails && member.bio && (
-              <p className="ll-team-back-bio">{bioParagraphs(member.bio)[0]}</p>
-            )}
-          </div>
-
-          <div className="ll-team-back-foot">
-            {member.bio && (
-              <button
-                type="button"
-                className="ll-team-back-more"
-                onClick={onOpenBio}
-                aria-haspopup="dialog"
-              >
-                <span>Read bio</span>
-                <span className="sr-only"> of {member.name}</span>
-                <ArrowRightIcon size={14} />
-              </button>
-            )}
-            <div className="ll-team-back-actions">
-              <ContactLinks member={member} inverted />
-              <button
-                type="button"
-                className="ll-team-unflip-btn"
-                onClick={onToggleFlip}
-                aria-label={`Flip ${member.name} card back`}
-              >
-                Flip back
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </li>
+    <h3 className="ll-team-tier-label">
+      <span>{children}</span>
+    </h3>
   )
 }
 
 /**
- * About → Meet the Team (D-57, D-66).
- * Organized in three client-requested rows (only populated rows render):
- * 1. Executive / CEO (optional here; Mohab also has the Leadership panel above)
- * 2. Management Team (centered 3-column row)
- * 3. Sales Team (3D hover/tap flip cards revealing Experience & Languages Spoken)
+ * About → Meet the Team (D-57, D-66, D-67). One section in three tiers, as the client asked:
+ * 1. Leadership: the CEO alone (the About page's Leadership content, passed in as `lead`)
+ * 2. Management Team
+ * 3. Sales Team (any number; rows of up to four, balanced)
+ * Management and Sales share the "crew" rows: tall portraits side by side; the one under the
+ * pointer widens and reveals its details. Phones: a two-column grid; a tap widens the
+ * portrait across the row with the details beside it.
  */
 export function TeamSection({
   title,
   intro,
+  lead,
   members,
 }: {
   title: string
   intro: string
+  lead: ReactNode
   members: TeamMember[]
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [active, setActive] = useState<TeamMember | null>(null)
-  const [flippedKey, setFlippedKey] = useState<string | null>(null)
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  /** The portrait whose "Read bio" opened the profile; focus returns to it on close. */
+  const bioFrom = useRef<string | null>(null)
   const grouped = groupTeamMembers(members)
-  const totalCount =
-    grouped.leadership.length + grouped.management.length + grouped.sales.length
-  if (totalCount === 0) return null
+  // "Executive" entries in the list sit at the front of the Management Team: the top row is
+  // reserved for the CEO.
+  const management = [...grouped.leadership, ...grouped.management]
 
-  const open = (member: TeamMember) => {
+  const openBio = (member: TeamMember, domId: string) => {
+    bioFrom.current = domId
     setActive(member)
     const dialog = dialogRef.current
     if (dialog && !dialog.open) {
@@ -250,20 +298,55 @@ export function TeamSection({
       document.documentElement.classList.add('ll-pd-lock')
     }
   }
-  const close = () => dialogRef.current?.close()
-  const toggleFlip = (key: string) =>
-    setFlippedKey((current) => (current === key ? null : key))
+  const closeBio = () => dialogRef.current?.close()
 
-  const populatedTiers = [
-    grouped.leadership.length > 0,
-    grouped.management.length > 0,
-    grouped.sales.length > 0,
-  ].filter(Boolean).length
+  const crew = (tier: 'management' | 'sales', people: TeamMember[]) => {
+    let offset = 0
+    return (
+      <div className="ll-crew">
+        {chunkRows(people, ROW_MAX).map((row, rowIndex) => {
+          const start = offset
+          offset += row.length
+          const rowHasOpen = row.some((_, i) => openKey === `${tier}-${start + i}`)
+          return (
+            <ul
+              key={rowIndex}
+              className="ll-crew-row"
+              data-has-open={rowHasOpen}
+              style={{ '--ll-crew-cols': row.length } as CSSProperties}
+              onPointerLeave={(event) => {
+                if (rowHasOpen && isMouse(event.pointerType)) setOpenKey(null)
+              }}
+            >
+              {row.map((member, i) => {
+                const key = `${tier}-${start + i}`
+                return (
+                  <CrewCard
+                    key={key}
+                    member={member}
+                    domId={`ll-crew-${key}`}
+                    open={openKey === key}
+                    onOpen={() => setOpenKey(key)}
+                    onHover={() => setOpenKey(key)}
+                    onToggle={(mouse) =>
+                      setOpenKey((current) => (current === key && !mouse ? null : key))
+                    }
+                    onClose={() => setOpenKey((current) => (current === key ? null : current))}
+                    onOpenBio={() => openBio(member, `ll-crew-${key}`)}
+                  />
+                )
+              })}
+            </ul>
+          )
+        })}
+      </div>
+    )
+  }
 
   const activeLangs = active ? parseLanguages(active.languages) : []
 
   return (
-    <section id={TEAM_ANCHOR} className="ll-section-light ll-team" aria-labelledby="ll-team-title">
+    <section id={TEAM_ANCHOR} className="ll-section-muted ll-team" aria-labelledby="ll-team-title">
       <div className="ll-container">
         <div className="ll-team-head">
           <h2 id="ll-team-title" className="ll-serif-title ll-section-title">
@@ -272,69 +355,22 @@ export function TeamSection({
           {intro && <p className="ll-section-lead">{intro}</p>}
         </div>
 
-        {/* Row 1: Executive / CEO (if added inside Meet the Team) */}
-        {grouped.leadership.length > 0 && (
-          <div className="ll-team-tier" data-tier="leadership">
-            {populatedTiers > 1 && (
-              <p className="ll-eyebrow ll-team-tier-label">Executive Leadership</p>
-            )}
-            <ul
-              className="ll-team-grid ll-team-grid--leadership"
-              data-count={Math.min(grouped.leadership.length, 4)}
-            >
-              {grouped.leadership.map((member, index) => (
-                <StandardMemberCard
-                  key={`leadership-${member.name}-${index}`}
-                  member={member}
-                  onOpenBio={() => open(member)}
-                />
-              ))}
-            </ul>
-          </div>
-        )}
+        <div className="ll-team-tier" data-tier="leadership" id="leadership">
+          <TierLabel>Leadership</TierLabel>
+          {lead}
+        </div>
 
-        {/* Row 2: Management Team (3 across, centered) */}
-        {grouped.management.length > 0 && (
+        {management.length > 0 && (
           <div className="ll-team-tier" data-tier="management">
-            {populatedTiers > 1 && (
-              <p className="ll-eyebrow ll-team-tier-label">Management Team</p>
-            )}
-            <ul
-              className="ll-team-grid ll-team-grid--management"
-              data-count={Math.min(grouped.management.length, 4)}
-            >
-              {grouped.management.map((member, index) => (
-                <StandardMemberCard
-                  key={`management-${member.name}-${index}`}
-                  member={member}
-                  onOpenBio={() => open(member)}
-                />
-              ))}
-            </ul>
+            <TierLabel>Management Team</TierLabel>
+            {crew('management', management)}
           </div>
         )}
 
-        {/* Row 3: Sales Team (hover/tap 3D flip cards for experience & languages) */}
         {grouped.sales.length > 0 && (
           <div className="ll-team-tier" data-tier="sales">
-            <p className="ll-eyebrow ll-team-tier-label">Sales Team</p>
-            <ul
-              className="ll-team-grid ll-team-grid--sales"
-              data-count={Math.min(grouped.sales.length, 4)}
-            >
-              {grouped.sales.map((member, index) => {
-                const key = `sales-${member.name}-${index}`
-                return (
-                  <SalesFlipCard
-                    key={key}
-                    member={member}
-                    isFlipped={flippedKey === key}
-                    onToggleFlip={() => toggleFlip(key)}
-                    onOpenBio={() => open(member)}
-                  />
-                )
-              })}
-            </ul>
+            <TierLabel>Sales Team</TierLabel>
+            {crew('sales', grouped.sales)}
           </div>
         )}
       </div>
@@ -343,10 +379,21 @@ export function TeamSection({
         ref={dialogRef}
         className="ll-team-dialog"
         aria-labelledby="ll-team-dialog-name"
-        onClose={() => document.documentElement.classList.remove('ll-pd-lock')}
+        onClose={() => {
+          document.documentElement.classList.remove('ll-pd-lock')
+          // The pointer left the portrait while the profile covered it (no pointerleave is
+          // sent from under the dialog): close it, and land focus on its toggle. Keyboard
+          // focus there reopens it; after a mouse click it stays closed.
+          setOpenKey(null)
+          const toggle = document
+            .getElementById(bioFrom.current ?? '')
+            ?.closest('li')
+            ?.querySelector<HTMLButtonElement>('.ll-crew-toggle')
+          toggle?.focus({ preventScroll: true })
+        }}
         onClick={(event) => {
           // A click on the backdrop (the dialog box itself, outside the card) closes it.
-          if (event.target === event.currentTarget) close()
+          if (event.target === event.currentTarget) closeBio()
         }}
       >
         {active && (
@@ -358,7 +405,7 @@ export function TeamSection({
               <button
                 type="button"
                 className="ll-team-close"
-                onClick={close}
+                onClick={closeBio}
                 aria-label="Close profile"
                 autoFocus
               >
