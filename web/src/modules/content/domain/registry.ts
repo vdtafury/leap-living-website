@@ -183,18 +183,37 @@ export const ABOUT_SECTIONS: Record<keyof AboutContent, SectionDef> = {
   },
   leadership: {
     label: 'Leadership (CEO — first row of the team section)',
-    help: 'The first row of Meet the Team. Upload a portrait photo (4:5) once ready; while empty, the teal executive card is shown.',
+    help: 'The CEO, alone on the first row of Meet the Team, on the same portrait card as the rest of the team. Hovering it (tapping on phones) shows the details below; “Read bio” opens the biography.',
     fields: {
       name: { kind: 'text', label: 'Name', max: 60 },
       role: { kind: 'text', label: 'Title', max: 60 },
-      shortRole: { kind: 'text', label: 'Short title', max: 20 },
-      badge: { kind: 'text', label: 'Badge line', max: 80 },
+      badge: {
+        kind: 'text',
+        label: 'Experience',
+        max: 80,
+        help: 'Shown when the portrait opens, e.g. 21+ Years UAE Real Estate Leadership (Since 2005).',
+      },
       photo: {
         kind: 'image',
         label: 'Portrait photo',
         optional: true,
-        help: 'Portrait 4:5 (e.g. 1600 × 2000 px), face in the upper third.',
+        help: 'Portrait 3:4 or 4:5 (e.g. 1500 × 2000 px), face in the upper third, the same teal backdrop as the team. While empty, his initials are shown.',
       },
+      languages: {
+        kind: 'text',
+        label: 'Languages spoken',
+        max: 180,
+        optional: true,
+        help: 'Separate with commas, e.g. English, Arabic.',
+      },
+      brn: {
+        kind: 'text',
+        label: 'BRN (broker registration number)',
+        max: 20,
+        optional: true,
+      },
+      email: { kind: 'email', label: 'Email', optional: true },
+      linkedin: { kind: 'url', label: 'LinkedIn profile', optional: true },
       paragraphs: {
         kind: 'list',
         label: 'Biography',
@@ -203,13 +222,18 @@ export const ABOUT_SECTIONS: Record<keyof AboutContent, SectionDef> = {
         max: 4,
         item: { kind: 'textarea', label: 'Paragraph', max: 600 },
       },
-      ctaLabel: { kind: 'text', label: 'Button label', max: 50 },
+      ctaLabel: {
+        kind: 'text',
+        label: 'Button label',
+        max: 50,
+        help: 'A link on his open card, e.g. Request an Executive Consultation.',
+      },
       ctaHref: { kind: 'href', label: 'Button link' },
     },
   },
   team: {
     label: 'Meet the Team',
-    help: 'One section in three rows: the CEO (from Leadership above), then the Management Team, then the Sales Team. Portraits widen on hover (tap on phones) to show experience, languages spoken, BRN and contact links. Photos: portrait 3:4 or 4:5 (e.g. 1500 × 2000 px), face in the upper third, the same teal backdrop for everyone.',
+    help: 'One section in three rows, everyone on the same portrait card: the CEO (from Leadership above), then the Management Team, then the Sales Team. Portraits widen on hover (tap on phones) to show experience, languages spoken, BRN and contact links. Photos: portrait 3:4 or 4:5 (e.g. 1500 × 2000 px), face in the upper third, the same teal backdrop for everyone.',
     fields: {
       title: { kind: 'text', label: 'Heading', max: 60 },
       intro: { kind: 'textarea', label: 'Short text under the heading', max: 260, optional: true },

@@ -75,8 +75,7 @@
    ========================================================================== */
 .ll-form-card,
 .ll-key-specs-box,
-.ll-filter-bar,
-.ll-leadership-panel {
+.ll-filter-bar {
   border-radius: var(--radius-md);
   border-color: rgba(10, 52, 54, 0.08);
   box-shadow: var(--shadow-card);

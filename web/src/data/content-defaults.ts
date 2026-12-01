@@ -173,10 +173,14 @@ export const DEFAULT_ABOUT = {
   leadership: {
     name: 'Mohab Samak',
     role: 'Chief Executive Officer',
-    shortRole: 'CEO',
+    // D-67: shown as "Experience" when his portrait opens (same card as the rest of the team).
     badge: '21+ Years UAE Real Estate Leadership (Since 2005)',
     // D-66: uploaded from Admin -> About page -> Leadership once photoshoot images arrive.
     photo: '',
+    languages: '',
+    brn: '',
+    email: '',
+    linkedin: '',
     paragraphs: [
       'Since beginning his real estate career in Dubai in 2005, Mohab Samak has held senior leadership and executive roles across prominent industry firms including Emaar Properties, Hamptons International, Coldwell Banker, Engel & Völkers Dubai, D&B Properties, and Metropolitan Premium Properties.',
       'His career spans large-scale residential and commercial master developments, developer project commercialisation, private wealth mandates, and cross-cycle advisory strategy.',

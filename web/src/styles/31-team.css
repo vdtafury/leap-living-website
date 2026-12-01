@@ -49,32 +49,12 @@
   transform: scaleX(-1);
 }
 
-/* Tier 1: the CEO panel (About → Leadership content), now inside Meet the Team */
 /* Old menu links to /about#leadership land on the CEO row, clear of the fixed header. */
 .ll-team-tier#leadership {
   scroll-margin-top: calc(76px + 1.5rem);
 }
 
-.ll-team .ll-leadership-panel {
-  max-width: calc(4 * 280px + 3 * 14px);
-  margin-inline: auto;
-  border-radius: var(--radius-lg);
-}
-
-.ll-team .ll-leadership-emblem,
-.ll-team .ll-leadership-portrait {
-  border-radius: 14px;
-}
-
-.ll-team .ll-leadership-name {
-  margin: 0;
-  font: inherit;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--heading);
-}
-
-/* ---------- crew rows (Management, Sales) ---------- */
+/* ---------- crew rows (every tier: CEO, Management, Sales) ---------- */
 
 .ll-crew {
   display: grid;
@@ -91,6 +71,16 @@
   margin: 0 auto;
   padding: 0;
   list-style: none;
+}
+
+/* A portrait alone on its row (the CEO): it has no neighbours to take room from, so the
+   row itself widens from the centre to the same open width. */
+.ll-crew-row[data-solo='true'] {
+  transition: max-width 0.7s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+.ll-crew-row[data-solo='true'][data-has-open='true'] {
+  max-width: calc(1.9 * var(--ll-crew-w));
 }
 
 .ll-crew-card {
@@ -404,6 +394,38 @@
   transition: transform 0.25s ease;
 }
 
+/* The CEO's consultation link on his open card */
+.ll-crew-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 34px;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: var(--white);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.ll-crew-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--white);
+}
+
+.ll-crew-link:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+}
+
+.ll-team-profile-cta {
+  margin-top: 1.5rem;
+}
+
 .ll-crew-bio:hover {
   background: var(--brand-teal-10);
 }
@@ -708,6 +730,17 @@
 
   .ll-crew-card {
     aspect-ratio: 3 / 4;
+  }
+
+  /* Alone on its row (the CEO): centred, one column wide; opens across the row */
+  .ll-crew-row[data-solo='true'] .ll-crew-card {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 0.425rem);
+  }
+
+  .ll-crew-row[data-solo='true'] .ll-crew-card[data-open='true'] {
+    width: 100%;
   }
 
   .ll-crew-card[data-open='true'] {

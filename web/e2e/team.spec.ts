@@ -49,7 +49,24 @@ test('the team section appears only once people are published, with a bio profil
   await expect(team).toBeVisible()
   const tiers = team.locator('[data-tier]')
   await expect(tiers.first()).toHaveAttribute('data-tier', 'leadership')
-  await expect(tiers.first().getByRole('heading', { name: 'Mohab Samak' })).toBeVisible()
+  // The CEO is on the same portrait card as the team; hovering shows his details.
+  const ceo = tiers.first().locator('.ll-crew-card')
+  await expect(ceo).toHaveCount(1)
+  await expect(ceo.getByRole('heading', { name: 'Mohab Samak' })).toBeVisible()
+  await expect(page.locator('.ll-leadership-panel')).toHaveCount(0)
+  const restWidth = (await ceo.boundingBox())!.width
+  await expect(async () => {
+    await page.mouse.move(5, 5)
+    await ceo.hover()
+    await expect(ceo).toHaveAttribute('data-open', 'true', { timeout: 1_000 })
+  }).toPass({ timeout: 15_000 })
+  await expect(ceo.getByText('21+ Years UAE Real Estate Leadership')).toBeVisible()
+  await expect(
+    ceo.getByRole('link', { name: 'Request an Executive Consultation' }),
+  ).toHaveAttribute('href', '/contact')
+  await expect.poll(async () => (await ceo.boundingBox())!.width).toBeGreaterThan(restWidth + 100)
+  await page.mouse.move(5, 5)
+  await expect(ceo).toHaveAttribute('data-open', 'false')
   const management = team.locator('[data-tier="management"]')
   await expect(management.getByRole('heading', { name: 'Cynthia San Jose' })).toBeVisible()
   await expect(management.getByRole('heading', { name: 'Pallavi Biju' })).toBeVisible()
