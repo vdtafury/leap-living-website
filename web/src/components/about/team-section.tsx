@@ -84,7 +84,7 @@ function StandardMemberCard({
       </div>
       <div className="ll-team-body">
         <h3 className="ll-team-name">{member.name}</h3>
-        <p className="ll-team-role">{member.role}</p>
+        {member.role && <p className="ll-team-role">{member.role}</p>}
         {member.brn && <p className="ll-team-brn">BRN {member.brn}</p>}
         {member.experience && <p className="ll-team-meta-line">{member.experience}</p>}
         {langs.length > 0 && (
@@ -137,7 +137,7 @@ function SalesFlipCard({
           </div>
           <div className="ll-team-body">
             <h3 className="ll-team-name">{member.name}</h3>
-            <p className="ll-team-role">{member.role}</p>
+            {member.role && <p className="ll-team-role">{member.role}</p>}
             {member.brn && <p className="ll-team-brn">BRN {member.brn}</p>}
             <div className="ll-team-foot ll-team-foot--flip">
               <button
@@ -157,7 +157,7 @@ function SalesFlipCard({
         {/* Back face: experience & languages spoken on branded deep-teal panel (D-66) */}
         <div className="ll-team-face ll-team-face--back">
           <div className="ll-team-back-head">
-            <p className="ll-team-back-role">{member.role}</p>
+            {member.role && <p className="ll-team-back-role">{member.role}</p>}
             <p className="ll-team-back-name">{member.name}</p>
             {member.brn && <p className="ll-team-back-brn">BRN {member.brn}</p>}
           </div>
@@ -364,7 +364,7 @@ export function TeamSection({
               >
                 <CloseIcon size={18} />
               </button>
-              <p className="ll-team-role">{active.role}</p>
+              {active.role && <p className="ll-team-role">{active.role}</p>}
               <h3 id="ll-team-dialog-name" className="ll-team-profile-name">
                 {active.name}
               </h3>

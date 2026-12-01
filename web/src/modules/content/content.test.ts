@@ -95,21 +95,24 @@ describe('Meet the Team (D-57)', () => {
     return about
   }
 
-  it('ships with no people: the section stays hidden until real ones are added', () => {
-    expect(DEFAULT_ABOUT.team.members).toEqual([])
+  it('ships with the client-supplied Management Team members', () => {
+    expect(DEFAULT_ABOUT.team.members.map((m) => m.name)).toEqual([
+      'Cynthia San Jose',
+      'Pallavi Biju',
+    ])
     expect(DEFAULT_ABOUT.team.title).toBe('Meet the Team')
   })
 
-  it('gives About pages saved before the section existed an empty team', () => {
+  it('gives About pages saved before the section existed the default team', () => {
     const old: Partial<typeof DEFAULT_ABOUT> = structuredClone(DEFAULT_ABOUT)
     delete old.team
     const parsed = parseDocument('about', withDefaults(DEFAULT_ABOUT, old))
     expect(parsed.ok).toBe(true)
-    if (parsed.ok) expect(parsed.data.team.members).toEqual([])
+    if (parsed.ok) expect(parsed.data.team.members).toEqual(DEFAULT_ABOUT.team.members)
   })
 
-  it('accepts a full member and one with only a name and a title', () => {
-    const minimal = { ...member, photo: '', bio: '', brn: '', email: '', linkedin: '' }
+  it('accepts a full member and one with only a name', () => {
+    const minimal = { ...member, role: '', photo: '', bio: '', brn: '', email: '', linkedin: '' }
     const parsed = parseDocument('about', withTeam([member, minimal]))
     expect(parsed.ok).toBe(true)
     if (parsed.ok) expect(parsed.data.team.members[0].photo).toBe(member.photo)
@@ -128,9 +131,9 @@ describe('Meet the Team (D-57)', () => {
     expect(parseDocument('about', withTeam([{ ...member, photo: '/images/a.jpg' }])).ok).toBe(true)
   })
 
-  it('requires a name and a title, and checks the email and LinkedIn link', () => {
+  it('requires a name, allows an optional job title, and checks the email and LinkedIn link', () => {
     expect(parseDocument('about', withTeam([{ ...member, name: ' ' }])).ok).toBe(false)
-    expect(parseDocument('about', withTeam([{ ...member, role: '' }])).ok).toBe(false)
+    expect(parseDocument('about', withTeam([{ ...member, role: '' }])).ok).toBe(true)
     expect(parseDocument('about', withTeam([{ ...member, email: 'nope' }])).ok).toBe(false)
     expect(
       parseDocument('about', withTeam([{ ...member, linkedin: 'javascript:alert(1)' }])).ok,

@@ -42,11 +42,12 @@ test('the team section appears only once people are published, with a bio profil
   test.skip(isPhone(testInfo.project.name), 'Publishing runs once, on the desktop project.')
   test.setTimeout(90_000)
 
-  // Starter content has no people: no section, no anchor, no placeholder faces.
+  // Starter content ships with the client-supplied Management Team (Cynthia & Pallavi);
+  // new drafts stay private until published.
   await page.goto('/about')
-  if (!(await page.getByText(PERSON).count())) {
-    await expect(page.locator('#team')).toHaveCount(0)
-  }
+  await expect(page.locator('#team')).toBeVisible()
+  await expect(page.locator('#team').getByRole('heading', { name: 'Cynthia San Jose' })).toBeVisible()
+  await expect(page.locator('#team').getByRole('heading', { name: 'Pallavi Biju' })).toBeVisible()
 
   await signInAsAdmin(page)
   await page.goto('/admin/content/about')

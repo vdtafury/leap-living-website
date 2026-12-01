@@ -233,7 +233,7 @@ export const ABOUT_SECTIONS: Record<keyof AboutContent, SectionDef> = {
             help: 'Sales Team cards flip on hover (or tap on mobile) to reveal Experience and Languages spoken.',
           },
           name: { kind: 'text', label: 'Full name', max: 60 },
-          role: { kind: 'text', label: 'Job title', max: 70 },
+          role: { kind: 'text', label: 'Job title', max: 70, optional: true },
           photo: { kind: 'image', label: 'Photo', optional: true },
           experience: {
             kind: 'text',

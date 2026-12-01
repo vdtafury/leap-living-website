@@ -1,3 +1,4 @@
+import { DEFAULT_ABOUT } from '@/data/content-defaults'
 import type { DocumentKey } from './registry'
 
 /**
@@ -38,8 +39,27 @@ function upgradeHome(value: Record<string, unknown>): Record<string, unknown> {
   return changed ? { ...value, services: { ...services, items } } : value
 }
 
+function upgradeAbout(value: Record<string, unknown>): Record<string, unknown> {
+  const team = value.team as { members?: unknown; intro?: unknown } | undefined
+  if (!team || !Array.isArray(team.members) || (team.members.length === 0 && !team.intro)) {
+    return {
+      ...value,
+      team: {
+        ...(team ?? {}),
+        title: typeof (team as { title?: unknown } | undefined)?.title === 'string'
+          ? (team as { title: string }).title
+          : DEFAULT_ABOUT.team.title,
+        intro: typeof team?.intro === 'string' ? team.intro : DEFAULT_ABOUT.team.intro,
+        members: DEFAULT_ABOUT.team.members.map((m) => ({ ...m })),
+      },
+    }
+  }
+  return value
+}
+
 export function upgradeSavedContent(key: DocumentKey, value: unknown): unknown {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return value
   if (key === 'home') return upgradeHome(value as Record<string, unknown>)
+  if (key === 'about') return upgradeAbout(value as Record<string, unknown>)
   return value
 }

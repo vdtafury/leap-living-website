@@ -184,12 +184,37 @@ export const DEFAULT_ABOUT = {
     ctaLabel: 'Request an Executive Consultation',
     ctaHref: '/contact',
   },
-  // D-57 / D-66: filled from the admin once the team photos and bios arrive. While the list is
-  // empty the section (and its #team anchor) is not rendered: no placeholder people.
+  // D-57 / D-66: real client-supplied team members (starting with Management Team;
+  // additional Management, Mohab photo, and Sales Team members are managed in Admin).
   team: {
     title: 'Meet the Team',
     intro: '',
-    members: [] as TeamMember[],
+    members: [
+      {
+        group: 'management',
+        name: 'Cynthia San Jose',
+        role: 'Admin Supervisor',
+        photo: '/images/team-cynthia-san-jose.jpg',
+        experience: '',
+        languages: '',
+        bio: '',
+        brn: '',
+        email: '',
+        linkedin: '',
+      },
+      {
+        group: 'management',
+        name: 'Pallavi Biju',
+        role: 'Marketing Lead',
+        photo: '/images/team-pallavi-biju.jpg',
+        experience: '',
+        languages: '',
+        bio: '',
+        brn: '',
+        email: '',
+        linkedin: '',
+      },
+    ] as TeamMember[],
   },
   services: {
     eyebrow: 'Advisory Capabilities',
