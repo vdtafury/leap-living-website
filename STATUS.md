@@ -9,7 +9,7 @@
 ## Last updated
 
 2026-12-01 — by: Antigravity. **Client feedback + Management Team photos live (`D-66`):**
-- **Management Team live (`web/public/images/team-cynthia-san-jose.jpg`, `team-pallavi-biju.jpg`, `content-defaults.ts`, `upgrades.ts`):** added **Cynthia San Jose** (Admin Supervisor) and **Pallavi Biju** (Marketing Lead) with their corporate portraits and automatic upgrade for existing empty-team staging DBs; made `role` optional so Sales Team members with Name + Languages Spoken can be added cleanly from Admin.
+- **Management Team live (`web/public/images/team/cynthia-san-jose.jpg`, `pallavi-biju.jpg`, `content-defaults.ts`, `upgrades.ts`):** added **Cynthia San Jose** (Admin Supervisor) and **Pallavi Biju** (Marketing Lead) with their corporate portraits and automatic upgrade for existing empty-team staging DBs; made `role` optional so Sales Team members with Name + Languages Spoken can be added cleanly from Admin.
 - **Sell page (`app/sell/page.tsx`, `e2e/sell.spec.ts`):** changed `"Schedule a Briefing"` heading to **`"Schedule a Call"`**.
 - **About → Leadership (`content-defaults.ts`, `registry.ts`, `about-view.tsx`, `09-leadership-perspectives.css`):** added optional `photo` upload field for Mohab Samak so his portrait renders cleanly in Row 1 (`#leadership`) as soon as uploaded in Admin → About page → Leadership.
 - **About → Meet the Team (`content-defaults.ts`, `registry.ts`, `fields.ts`, `lib/team.ts`, `team-section.tsx`, `31-team.css`, `team.test.ts`, `content.test.ts`, `e2e/team.spec.ts`):**
