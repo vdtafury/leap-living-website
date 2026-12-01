@@ -182,8 +182,8 @@ export const ABOUT_SECTIONS: Record<keyof AboutContent, SectionDef> = {
     },
   },
   leadership: {
-    label: 'Leadership (CEO — Mohab Samak)',
-    help: 'Appears first above Meet the Team. Upload a portrait photo (4:5) once ready; while empty, the teal executive card is shown.',
+    label: 'Leadership (CEO — first row of the team section)',
+    help: 'The first row of Meet the Team. Upload a portrait photo (4:5) once ready; while empty, the teal executive card is shown.',
     fields: {
       name: { kind: 'text', label: 'Name', max: 60 },
       role: { kind: 'text', label: 'Title', max: 60 },
@@ -209,7 +209,7 @@ export const ABOUT_SECTIONS: Record<keyof AboutContent, SectionDef> = {
   },
   team: {
     label: 'Meet the Team',
-    help: 'Shown under the CEO profile once at least one person is added and the page is published. Row order: Executive/CEO (optional), then Management Team (3 across), then Sales Team (cards flip on hover to show experience and languages spoken). Photos: portrait 4:5 (e.g. 1600 × 2000 px), face in the upper third.',
+    help: 'One section in three rows: the CEO (from Leadership above), then the Management Team, then the Sales Team. Portraits widen on hover (tap on phones) to show experience, languages spoken, BRN and contact links. Photos: portrait 3:4 or 4:5 (e.g. 1500 × 2000 px), face in the upper third, the same teal backdrop for everyone.',
     fields: {
       title: { kind: 'text', label: 'Heading', max: 60 },
       intro: { kind: 'textarea', label: 'Short text under the heading', max: 260, optional: true },
@@ -226,11 +226,11 @@ export const ABOUT_SECTIONS: Record<keyof AboutContent, SectionDef> = {
             label: 'Team group',
             default: 'management',
             options: [
-              { value: 'management', label: 'Management Team (Row 2 — 3 across)' },
-              { value: 'sales', label: 'Sales Team (Row 3 — flips on hover)' },
-              { value: 'leadership', label: 'Executive / CEO (Row 1 — centered)' },
+              { value: 'management', label: 'Management Team (row 2)' },
+              { value: 'sales', label: 'Sales Team (row 3)' },
+              { value: 'leadership', label: 'Executive (first in the Management Team)' },
             ],
-            help: 'Sales Team cards flip on hover (or tap on mobile) to reveal Experience and Languages spoken.',
+            help: 'Row 1 is always the CEO (About page → Leadership). Hovering a portrait (tapping on phones) shows experience, languages, BRN and contact links.',
           },
           name: { kind: 'text', label: 'Full name', max: 60 },
           role: { kind: 'text', label: 'Job title', max: 70, optional: true },
@@ -240,14 +240,14 @@ export const ABOUT_SECTIONS: Record<keyof AboutContent, SectionDef> = {
             label: 'Experience',
             max: 160,
             optional: true,
-            help: 'Shown on the flip card back (and profile), e.g. 8+ years in Dubai luxury real estate.',
+            help: 'Shown when the portrait opens (and in the profile), e.g. 8+ years in Dubai luxury real estate.',
           },
           languages: {
             kind: 'text',
             label: 'Languages spoken',
             max: 180,
             optional: true,
-            help: 'Separate with commas, e.g. English, Arabic, Russian. Shown as tags on the flip card back.',
+            help: 'Separate with commas, e.g. English, Arabic, Russian. Shown as tags when the portrait opens.',
           },
           bio: {
             kind: 'textarea',

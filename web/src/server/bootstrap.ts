@@ -4,7 +4,7 @@ import { ensureSchema, prisma } from './db'
 import { bootstrapAdmin, syncRbac } from '@/modules/users/application/bootstrap'
 import { seedListings } from '@/modules/listings/application/seed'
 import { seedDevelopers } from '@/modules/developers/application/seed'
-import { seedContent } from '@/modules/content/application/seed'
+import { seedContent, seedTeamMembers } from '@/modules/content/application/seed'
 import { startOutboxWorker } from '@/modules/inquiries/application/outbox'
 import { startPixxiWorkers } from '@/modules/pixxi-crm/application/workers'
 import { recordAudit } from '@/modules/audit-logs'
@@ -34,6 +34,22 @@ export async function seedStarterContent(env: Env = process.env): Promise<boolea
   })
 }
 
+/**
+ * D-67: adds the shipped team members to an About page saved before they existed (its team is
+ * empty). Once per database, marked by an audit entry, like the starter content: removing the
+ * people later never brings them back.
+ */
+export async function seedTeamDefaults(env: Env = process.env): Promise<boolean> {
+  if (env.SEED_STARTER_CONTENT === 'false') return false
+  if (await prisma.auditLog.findFirst({ where: { action: 'system.team_seeded' } })) return false
+  return prisma.$transaction(async (tx) => {
+    if (await tx.auditLog.findFirst({ where: { action: 'system.team_seeded' } })) return false
+    const filled = await seedTeamMembers(tx)
+    await recordAudit({ action: 'system.team_seeded', metadata: { filled } }, tx)
+    return filled
+  })
+}
+
 let ready: Promise<void> | null = null
 
 /**
@@ -46,6 +62,7 @@ export function ensureReady(): Promise<void> {
     await syncRbac()
     await bootstrapAdmin()
     await seedStarterContent()
+    await seedTeamDefaults()
     startOutboxWorker()
     startPixxiWorkers()
   })().catch((error) => {

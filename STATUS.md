@@ -8,6 +8,10 @@
 
 ## Last updated
 
+2026-12-01 — by: Arena agent. **Meet the Team, one tiered section (`D-67`):** the CEO panel moved into `#team` as row 1 (no separate `#leadership` section), then Management, then Sales; the 3D flip cards are replaced by expanding portraits (desktop: the portrait under the mouse widens and shows a glass card with Experience, Languages, BRN, Read bio, links; phones: 2 columns, a tap opens the portrait across the row). `upgradeAbout` replaced by the one-time `seedTeamDefaults` (an editor can now empty the team). Admin help text updated. Checks: tsc, eslint, vitest 187/187, `next build`, `verify.sh` 106/0, Playwright 35 passed / 3 skipped (two clean runs). Open: the 3rd Management person, team photos/details from the client's Drive.
+
+### Previous update
+
 2026-12-01 — by: Antigravity. **Client feedback + Management Team photos live (`D-66`):**
 - **Management Team live (`web/public/images/team/cynthia-san-jose.jpg`, `pallavi-biju.jpg`, `content-defaults.ts`, `upgrades.ts`):** added **Cynthia San Jose** (Admin Supervisor) and **Pallavi Biju** (Marketing Lead) with their corporate portraits and automatic upgrade for existing empty-team staging DBs; made `role` optional so Sales Team members with Name + Languages Spoken can be added cleanly from Admin.
 - **Sell page (`app/sell/page.tsx`, `e2e/sell.spec.ts`):** changed `"Schedule a Briefing"` heading to **`"Schedule a Call"`**.
